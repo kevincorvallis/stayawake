@@ -3,27 +3,101 @@ const $ = id => document.getElementById(id);
 const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stayawake;
 let state={lang:'en',mins:120,closed:false,code:'READY',end:0,total:7200,authorized:false,pct:null}, dialog='', returning;
 const dict={
-  en:{forever:'Until stopped',always:'Always',elapsed:'elapsed',startAlways:'Keep awake',stopAlways:'Stop',brand:'Stay Awake',title:'Stay Awake',langs:'Language',pick:'Custom duration',less:'Subtract 15 minutes',more:'Add 15 minutes',presets:['30 min','1 hour','2 hours','4 hours'],lid:'Keep awake with lid closed',off:'You can turn off the display either way.',on:'macOS may ask for admin approval.',unlocked:'Admin approval is still active.',running:'Keep the lid open',onRun:'Your Mac keeps working with the display off.',retry:'Retry restoration',start:'Start timer',stop:'Stop timer',extend:'+15 min',screen:'Turn off display now',guard:'Stops at 10% battery',quit:'Quit',end:'Ends at ',remaining:'remaining',active:'Awake',ready:'Ready',done:'Timer finished',stopped:'Timer stopped',loading:'Starting…',approve:'Waiting for macOS…',stopping:'Stopping…',adding:'Extending…',notice:'Check settings',hh:'Hours',mm:'Minutes',hint:'Set a time from 1 minute to 24 hours.',cancel:'Cancel',save:'Set duration',ok:'Got it',exitTitle:'Stop the timer and quit?',exitMsg:'Stay Awake will release its sleep setting.',exit:'Stop and quit',about:'Keep working with the lid closed?',aboutText:'This experimental option changes sleep for the whole Mac. It may not work on every model. macOS may ask for approval. You can reuse it for 15 minutes after a timer ends.\n\nKeep your Mac on a hard, ventilated surface. Never run it inside a bag.',allow:'Continue',check:'Check closed-lid mode',probe:{idle:'Close the lid for 20 seconds after tapping Test.',waiting:'Close the lid for 20 seconds, then reopen it.',pass:'The timer kept running with the lid closed.',gap:'A gap was detected. The Mac may have slept.',unknown:'Could not confirm. Keep the lid open.'},tryTest:'Test',retest:'Retry',issues:{
+  en:{forever:'No time limit',always:'Always',elapsed:'elapsed',startAlways:'Keep awake',stopAlways:'Stop',brand:'Stay Awake',title:'Stay Awake',langs:'Language',pick:'Custom duration',less:'Subtract 15 minutes',more:'Add 15 minutes',presets:['30 min','1 hour','2 hours','4 hours'],lid:'Keep awake with lid closed',off:'Your Mac stays awake with the screen off.',on:'macOS may ask for admin approval.',unlocked:'Admin approval is still active.',running:'Keep the lid open',onRun:'Your Mac keeps working with the display off.',retry:'Retry restoration',start:'Start timer',stop:'Stop timer',extend:'+15 min',screen:'Turn off display now',guard:'Stops at 10% battery',quit:'Quit',end:'Ends at ',remaining:'remaining',active:'Awake',ready:'Ready',done:'Timer finished',stopped:'Timer stopped',loading:'Starting…',approve:'Waiting for macOS…',stopping:'Stopping…',adding:'Extending…',notice:'Check settings',hh:'Hours',mm:'Minutes',hint:'Choose a duration from 1 minute to 24 hours.',badHours:'Enter a whole number from 0 to 24.',badMinutes:'Enter a whole number from 0 to 59.',tooLong:'At 24 hours, set minutes to 0.',zero:'Enter at least 1 minute.',openLid:'Use with lid open',tomorrow:'Ends tomorrow at ',cancel:'Cancel',save:'Set duration',ok:'Got it',exitTitle:'Stop the timer and quit?',exitMsg:'Stay Awake will release its sleep setting.',exit:'Stop and quit',about:'Keep working with the lid closed?',aboutText:'This experimental option changes sleep for the whole Mac. It may not work on every model. macOS may ask for approval. You can reuse it for 15 minutes after a timer ends.\n\nKeep your Mac on a hard, ventilated surface. Never run it inside a bag.',allow:'Continue',check:'Check closed-lid mode',probe:{idle:'Close the lid for 20 seconds after tapping Test.',waiting:'Close the lid for 20 seconds, then reopen it.',pass:'The timer kept running with the lid closed.',gap:'A gap was detected. The Mac may have slept.',unknown:'Could not confirm. Keep the lid open.'},tryTest:'Test',retest:'Retry',issues:{
     LOW:['Battery is low','Connect power before starting another timer. Stay Awake stops at 10% while on battery.'],
     LOCKED:['Another session has the lock','Quit any other copy of Stay Awake. If this persists, restart your Mac. You can still use the lid-open timer.'],
-    BUSY:['Sleep already disabled','Another timer or a manual override is active. End it before starting a closed-lid timer.'],
+    BUSY:['Sleep already disabled','Another timer or setting already keeps this Mac awake. Leave it as is and use Stay Awake with the lid open.'],
     DENIED:['Approval canceled','The closed-lid timer did not start. You can still run a timer with the lid open.'],
     ERROR:['Couldn’t verify the timer','Check your Mac’s power settings. Closed-lid use may be unavailable on this Mac.'],
-    LOST:['Sleep setting changed','macOS no longer reports the closed-lid override. Try again with the lid open.'],
+    LOST:['Sleep setting changed','Keep the lid open. Another app or power policy may have restored sleep. This timer has stopped.'],
     RESTORE:['Check sleep settings','Normal sleep could not be confirmed. If no other tool is keeping your Mac awake, run this in Terminal.\n\nsudo pmset -a disablesleep 0'],
     NOHELPER:['Timer connection lost','Check that sleep is allowed again with pmset -g in Terminal. If SleepDisabled is 1 and no other timer is running, use sudo pmset -a disablesleep 0.']
   }},
-  ko:{forever:'중지할 때까지',always:'계속',elapsed:'경과',startAlways:'계속 깨어 있기',stopAlways:'중지',brand:'잠자기 방지',title:'잠자기 방지',langs:'언어',pick:'직접 설정',less:'15분 줄이기',more:'15분 늘리기',presets:['30분','1시간','2시간','4시간'],lid:'덮개를 닫아도 잠자기 방지',off:'이 옵션을 꺼도 화면만 끌 수 있어요.',on:'macOS에서 관리자 승인을 요청할 수 있어요.',unlocked:'관리자 승인이 아직 유효해요.',running:'덮개를 열어 두세요',onRun:'화면을 꺼도 Mac은 계속 작동해요.',retry:'다시 복원하기',start:'타이머 시작',stop:'타이머 중지',extend:'15분 추가',screen:'지금 화면 끄기',guard:'배터리 10%에서 자동 중지',quit:'종료',end:'종료 예정 ',remaining:'남음',active:'잠자기 방지 중',ready:'준비됨',done:'타이머 완료',stopped:'타이머 중지됨',loading:'시작 중…',approve:'관리자 승인 대기 중…',stopping:'중지 중…',adding:'시간 추가 중…',notice:'설정 확인 필요',hh:'시간',mm:'분',hint:'1분부터 24시간까지 설정할 수 있어요.',cancel:'취소',save:'시간 설정',ok:'확인',exitTitle:'타이머를 중지하고 종료할까요?',exitMsg:'잠자기 설정을 원래대로 되돌립니다.',exit:'중지 후 종료',about:'덮개를 닫아도 계속 실행할까요?',aboutText:'이 실험 기능은 Mac 전체의 잠자기 설정을 바꿔요. 모델에 따라 작동하지 않을 수 있어요. 관리자 승인이 필요할 수 있어요. 타이머가 끝난 뒤 15분 동안은 다시 승인하지 않아도 돼요.\n\n통풍이 잘되는 단단한 바닥에 Mac을 두세요. 가방 안에서는 실행하지 마세요.',allow:'계속',check:'덮개 닫기 테스트',probe:{idle:'테스트를 누르고 20초간 덮개를 닫아 보세요.',waiting:'덮개를 20초간 닫았다가 다시 열어 주세요.',pass:'덮개를 닫은 동안에도 타이머가 작동했어요.',gap:'실행이 잠시 멈췄어요. 잠자기 상태였을 수 있어요.',unknown:'확인할 수 없어요. 덮개를 열어 두세요.'},tryTest:'시작',retest:'재시도',issues:{
+  ko:{forever:'시간 제한 없음',always:'계속',elapsed:'경과',startAlways:'계속 깨어 있기',stopAlways:'중지',brand:'잠자기 방지',title:'잠자기 방지',langs:'언어',pick:'직접 설정',less:'15분 줄이기',more:'15분 늘리기',presets:['30분','1시간','2시간','4시간'],lid:'덮개를 닫아도 잠자기 방지',off:'화면만 꺼도 Mac은 계속 작동해요.',on:'macOS에서 관리자 승인을 요청할 수 있어요.',unlocked:'관리자 승인이 아직 유효해요.',running:'덮개를 열어 두세요',onRun:'화면을 꺼도 Mac은 계속 작동해요.',retry:'다시 복원하기',start:'타이머 시작',stop:'타이머 중지',extend:'15분 추가',screen:'지금 화면 끄기',guard:'배터리 10%에서 자동 중지',quit:'종료',end:'종료 예정 ',remaining:'남음',active:'잠자기 방지 중',ready:'준비됨',done:'타이머 완료',stopped:'타이머 중지됨',loading:'시작 중…',approve:'관리자 승인 대기 중…',stopping:'중지 중…',adding:'시간 추가 중…',notice:'설정 확인 필요',hh:'시간',mm:'분',hint:'1분부터 24시간까지 설정할 수 있어요.',badHours:'시간은 0부터 24까지 정수로 입력하세요.',badMinutes:'분은 0부터 59까지 정수로 입력하세요.',tooLong:'24시간을 선택하면 분은 0으로 설정하세요.',zero:'1분 이상 입력하세요.',openLid:'덮개를 열고 사용',tomorrow:'내일 종료 예정 ',cancel:'취소',save:'시간 설정',ok:'확인',exitTitle:'타이머를 중지하고 종료할까요?',exitMsg:'잠자기 설정을 원래대로 되돌립니다.',exit:'중지 후 종료',about:'덮개를 닫아도 계속 실행할까요?',aboutText:'이 실험 기능은 Mac 전체의 잠자기 설정을 바꿔요. 모델에 따라 작동하지 않을 수 있어요. 관리자 승인이 필요할 수 있어요. 타이머가 끝난 뒤 15분 동안은 다시 승인하지 않아도 돼요.\n\n통풍이 잘되는 단단한 바닥에 Mac을 두세요. 가방 안에서는 실행하지 마세요.',allow:'계속',check:'덮개 닫기 테스트',probe:{idle:'테스트를 누르고 20초간 덮개를 닫아 보세요.',waiting:'덮개를 20초간 닫았다가 다시 열어 주세요.',pass:'덮개를 닫은 동안에도 타이머가 작동했어요.',gap:'실행이 잠시 멈췄어요. 잠자기 상태였을 수 있어요.',unknown:'확인할 수 없어요. 덮개를 열어 두세요.'},tryTest:'시작',retest:'재시도',issues:{
     LOW:['배터리가 부족해요','배터리 잔량이 10%가 되면 타이머가 멈춰요. 전원을 연결한 후 다시 시작하세요.'],
     LOCKED:['다른 세션이 사용 중이에요','다른 잠자기 방지 앱을 종료해 주세요. 문제가 계속되면 Mac을 재시동하세요. 덮개를 열어 두면 타이머를 쓸 수 있어요.'],
-    BUSY:['잠자기 방지가 이미 켜져 있어요','다른 타이머나 수동 설정을 해제한 뒤 다시 시작하세요.'],
+    BUSY:['잠자기 방지가 이미 켜져 있어요','다른 타이머나 설정이 잠자기를 막고 있어요. 기존 설정을 유지하고 덮개를 연 채 사용할 수 있어요.'],
     DENIED:['승인이 취소됐어요','타이머를 시작하지 못했어요. 덮개를 열어 두면 승인 없이 사용할 수 있어요.'],
     ERROR:['타이머를 확인할 수 없어요','Mac의 전원 설정을 확인하세요. 이 Mac에서는 덮개를 닫고 사용하는 기능이 지원되지 않을 수 있어요.'],
-    LOST:['잠자기 설정이 변경됐어요','덮개를 닫으면 Mac이 잠자기 상태가 될 수 있어요. 덮개를 열고 다시 시도하세요.'],
+    LOST:['잠자기 설정이 변경됐어요','덮개를 열어 두세요. 다른 앱이나 전원 설정이 잠자기를 다시 허용한 것 같아요. 타이머가 멈췄어요.'],
     RESTORE:['잠자기 설정을 확인하세요','설정이 복원됐는지 확인할 수 없어요. 다른 잠자기 방지 앱을 사용 중이지 않다면 터미널에서 아래 명령을 실행하세요.\n\nsudo pmset -a disablesleep 0'],
     NOHELPER:['타이머 연결이 끊겼어요','터미널에서 pmset -g로 확인하세요. SleepDisabled 값이 1이고 실행 중인 다른 타이머가 없다면 sudo pmset -a disablesleep 0을 실행하세요.']
   }}
 };
+const tourCopy={
+  en:{title:'Screen off. Mac awake.',skip:'Skip',done:'Show my timer',again:'Quick tour',
+    steps:[['Choose how long','Start with two hours or choose ∞ for no time limit.'],
+      ['Turn off just the display','Leave the lid open. Start the timer, then click “Turn off display now”. Your Mac keeps working.'],
+      ['Find the sun in the menu bar','Closing the window keeps the timer running. Click the sun to check the time or stop.']]},
+  ko:{title:'화면만 끄고 계속 작업해요',skip:'건너뛰기',done:'타이머 보기',again:'사용법 보기',
+    steps:[['시간을 선택하세요','기본은 2시간이에요. 시간 제한 없이 쓰려면 ∞를 고르세요.'],
+      ['화면만 끄세요','덮개를 열어 둔 채 타이머를 시작하고 ‘지금 화면 끄기’를 누르세요. Mac은 계속 작동해요.'],
+      ['메뉴 막대에서 해 모양을 찾으세요','창을 닫아도 타이머는 계속 작동해요. 해 모양을 누르면 남은 시간을 보거나 중지할 수 있어요.']]}
+};
+function welcome(show){
+  const first=$('welcome').hidden;
+  $('welcome').hidden=!show;
+  const main=document.querySelector('main');
+  main.inert=show;
+  if(!show){if(!first)main.focus();return;}
+  const t=tourCopy[state.lang];
+  $('welcomeFox').src=$('lakeView').src;
+  $('tourTitle').textContent=t.title;
+  $('tourDone').textContent=t.done;
+  $('tourSkip').textContent=t.skip;
+  $('tourGuard').textContent=tr().guard;
+  $('tourLang').setAttribute('aria-label',tr().langs);
+  $('tourEn').setAttribute('aria-pressed',String(state.lang==='en'));
+  $('tourKo').setAttribute('aria-pressed',String(state.lang==='ko'));
+  document.querySelectorAll('#welcome li').forEach((li,i)=>{
+    li.querySelector('strong').textContent=t.steps[i][0];
+    li.querySelector('small').textContent=t.steps[i][1];
+  });
+  if(first)$('tourTitle').focus();
+}
+function finishTour(){welcome(false);send('welcomeDone');}
+const updateCopy={
+  en:{title:'Updates',manual:['Manual','Check only when I ask.'],notify:['Notify me','Check daily. Ask before installing.'],auto:['Automatic on Quit','Check daily. Use the Quit button to install when the timer and approval have ended.'],
+    changed:'The release changed. Check again.',privacy:'Checks contact GitHub. Stay Awake sends no analytics.',idle:'Ready to check.',checking:'Checking for updates…',current:'You have the latest version.',available:'Update available',installing:'Installing…',failed:'Could not update. Check your connection and try again.',unavailable:'This build does not support updates.',
+    wait:'Wait for the timer and approval to end.',checked:'Last checked',notes:'See changes on GitHub',install:'Install and reopen',check:'Check now',close:'Done',menu:'Close this window and the timer stays in the menu bar.',lock:'The screen may lock.'},
+  ko:{title:'업데이트',manual:['직접 확인','원할 때만 확인해요.'],notify:['알림 받기','매일 확인하고 설치 전에 물어봐요.'],auto:['종료 시 자동 업데이트','매일 확인해요. 타이머와 관리자 승인이 끝난 뒤 종료 버튼을 누르면 설치해요.'],
+    changed:'배포 버전이 바뀌었어요. 다시 확인해 주세요.',privacy:'GitHub에서 확인해요. 사용 기록은 보내지 않아요.',idle:'업데이트를 확인할 수 있어요.',checking:'업데이트 확인 중…',current:'최신 버전이에요.',available:'새 버전이 있어요',installing:'설치 중…',failed:'업데이트할 수 없어요. 인터넷 연결을 확인하고 다시 시도하세요.',unavailable:'이 버전에서는 업데이트를 지원하지 않아요.',
+    wait:'타이머와 관리자 승인이 끝나면 설치할 수 있어요.',checked:'마지막 확인',notes:'GitHub에서 변경 사항 보기',install:'설치 후 다시 열기',check:'지금 확인',close:'닫기',menu:'창을 닫아도 메뉴 막대에서 타이머가 계속 작동해요.',lock:'화면이 잠길 수 있어요.'}
+};
+function updatesUI(){
+  const u=state.update||{mode:'manual',status:'unavailable'},t=updateCopy[state.lang];
+  const found=u.status==='available',installing=u.status==='installing',offline=u.status==='unavailable';
+  $('settings').title=found?t.available:t.title;
+  $('settings').setAttribute('aria-label',found?t.title+' · '+t.available:t.title);
+  $('settings').classList.toggle('available',found);
+  if(installing){
+    $('main').disabled=true;
+    $('actionText').textContent=t.installing;
+    if(!dialog)sheet('updates');
+  }
+  if(found&&u.safe&&u.mode==='auto')$('quit').title=state.lang==='ko'?'업데이트 후 종료':'Update and quit';
+  else $('quit').removeAttribute('title');
+  if(dialog!=='updates')return;
+  $('dialogTitle').textContent=t.title+(u.current?' · '+u.current:'');
+  $('message').textContent=t.privacy;
+  for(const key of ['manual','notify','auto']){
+    const button=$(key);
+    button.disabled=offline||installing;
+    button.setAttribute('aria-pressed',String(u.mode===key));
+    const name=document.createElement('span'),hint=document.createElement('small');
+    name.textContent=t[key][0];hint.textContent=t[key][1];
+    name.appendChild(hint);button.replaceChildren(name);
+  }
+  $('tourAgain').textContent=tourCopy[state.lang].again;
+  $('tourAgain').hidden=installing||!u.safe;
+  $('releaseNotes').hidden=!found;
+  $('releaseNotes').textContent=t.notes;
+  $('updateStatus').textContent=found?t.available+' · '+u.version+(u.safe?'':' — '+t.wait):t[u.status];
+  $('lastChecked').textContent=u.checked?t.checked+' · '+new Date(u.checked*1000).toLocaleString(state.lang==='ko'?'ko-KR':'en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  $('confirm').textContent=found?t.install:installing?tr().cancel:t.check;
+  $('confirm').disabled=offline||u.status==='checking'||(found&&!u.safe)||(installing&&!u.cancelable);
+  $('cancel').textContent=t.close;
+}
 const pad=n=>String(n).padStart(2,'0');
 const now=()=>Math.floor(Date.now()/1000);
 const tr=()=>dict[state.lang]||dict.en;
@@ -35,7 +109,8 @@ function send(a,extras={}){
 }
 function present(next){
   const previous=state; state=Object.assign({},state,next);
-  if(state.forever!==previous.forever || state.probe!==previous.probe || state.lang!==previous.lang || state.code!==previous.code || state.closed!==previous.closed || state.authorized!==previous.authorized || state.mins!==previous.mins || !document.documentElement.dataset.ready) render();
+  if(JSON.stringify(state.update)!==JSON.stringify(previous.update)||state.forever!==previous.forever || state.probe!==previous.probe || state.lang!==previous.lang || state.code!==previous.code || state.closed!==previous.closed || state.authorized!==previous.authorized || state.mins!==previous.mins || !document.documentElement.dataset.ready) render();
+  if(next.welcome!==undefined)welcome(!!state.welcome&&state.code==='READY');
   if(tr().issues[state.code] && state.code!==previous.code) sheet('issue');
   if(dialog==='exit' && ['FINISHED','STOPPED'].includes(state.code)) dismiss();
   tick();
@@ -46,8 +121,10 @@ function tick(){
   const left=live ? Math.max(0,state.end-now()) : 60*state.mins;
   const text=state.forever?'∞':pad(Math.floor(left/3600))+':'+pad(Math.floor(left/60)%60)+':'+pad(left%60);
   if($('time').textContent!==text) $('time').textContent=text;
-  const label=state.forever?tr().forever:live?text+' '+tr().remaining:tr().pick+' '+text;
-  if($('time').getAttribute('aria-label')!==label)$('time').setAttribute('aria-label',label);
+  if(!live){
+    const label=tr().pick+' · '+(state.forever?tr().forever:text);
+    if($('custom').getAttribute('aria-label')!==label)$('custom').setAttribute('aria-label',label);
+  }
   if(state.forever){
     $('caption').textContent=tr().forever;
     const elapsed=Math.max(0,now()-(state.started||now()));
@@ -57,13 +134,15 @@ function tick(){
     $('progress').style.width=Math.min(100,100*ratio)+'%';
     $('runInfo').textContent=Math.min(100,Math.ceil(100*ratio))+'% '+tr().remaining;
     $('extend').disabled=state.code!=='ACTIVE'||left>85500;
-    $('caption').textContent=tr().end+new Date(state.end*1000).toLocaleTimeString(state.lang==='ko'?'ko-KR':'en-US',{hour:'numeric',minute:'2-digit'});
+    const end=new Date(state.end*1000);
+    const prefix=end.toDateString()===new Date(Date.now()).toDateString()?tr().end:tr().tomorrow;
+    $('caption').textContent=prefix+end.toLocaleTimeString(state.lang==='ko'?'ko-KR':'en-US',{hour:'numeric',minute:'2-digit'});
   }
 }
 function render(){
   document.documentElement.dataset.ready='1';
   const t=tr(),live=['ACTIVE','ADDING'].includes(state.code),busy=['ADDING','AUTH','STARTING','STOPPING'].includes(state.code);
-  const captions={ACTIVE:t.active,FINISHED:t.done,STOPPED:t.stopped,AUTH:t.approve,STARTING:t.loading,STOPPING:t.stopping,ADDING:t.adding,READY:t.ready};
+  const captions={ACTIVE:t.active,FINISHED:t.done,STOPPED:t.stopped,AUTH:t.approve,STARTING:state.closed?(state.lang==='ko'?'확인 중… 덮개를 열어 두세요':'Checking… Keep the lid open'):t.loading,STOPPING:t.stopping,ADDING:t.adding,READY:t.ready};
   document.title=t.title;document.documentElement.lang=state.lang;
   document.body.classList.toggle('active',live);
   document.body.classList.toggle('unlimited',!!state.forever);
@@ -75,9 +154,15 @@ function render(){
   $('openWindow').setAttribute('aria-label',openTitle);
   $('langs').setAttribute('aria-label',t.langs);
   for (const l of ['en','ko']) $(l).setAttribute('aria-pressed',String(state.lang===l));
-  $('phase').textContent=captions[state.code]||t.notice;
+  const issue=t.issues[state.code];
+  $('phaseLabel').textContent=issue?'':captions[state.code]||t.notice;
+  $('warning').hidden=!issue;
+  $('warning').textContent=issue?issue[0]:'';
 
-  for(const k of ['time','detail','minus','plus','lid']) $(k).disabled=live||busy;
+  $('custom').hidden=live||busy;
+  $('readout').setAttribute('aria-hidden',String(!live&&!busy));
+  $('detail').setAttribute('aria-hidden',String(!live&&!busy));
+  for(const k of ['custom','minus','plus','lid']) $(k).disabled=live||busy;
   $('minus').disabled ||=state.mins<=1;
   $('plus').disabled ||=state.mins>=1440;
   $('minus').setAttribute('aria-label',t.less);
@@ -85,7 +170,7 @@ function render(){
   $('minus').style.visibility=$('plus').style.visibility=live||state.forever?'hidden':'visible';
   $('pen').style.display=live?'none':'';
   if(!live) $('caption').textContent=t.pick;
-  $('detail').style.opacity=live?'.94':'';
+
   $('presets').hidden=live; $('running').hidden=!live;
   $('forever').innerHTML='∞ <span>'+t.always+'</span>';
   $('forever').title=t.forever;
@@ -105,6 +190,13 @@ function render(){
   $('lidTitle').textContent=live?t.running:t.lid;
   $('lid').classList.toggle('informational',live);
   $('lid').setAttribute('role',live?'group':'switch');
+  if(live){
+    $('lid').removeAttribute('aria-labelledby');
+    $('lid').removeAttribute('aria-describedby');
+  }else{
+    $('lid').setAttribute('aria-labelledby','lidTitle');
+    $('lid').setAttribute('aria-describedby','lidHelp');
+  }
   $('lidHelp').textContent=!state.closed?(live?t.onRun:t.off):state.authorized?t.unlocked:t.on;
   if(live)$('lid').removeAttribute('aria-checked');
   else $('lid').setAttribute('aria-checked',String(state.closed));
@@ -115,6 +207,10 @@ function render(){
   $('display').lastElementChild.textContent=t.screen;$('display').disabled=busy;
   $('battery').textContent=t.guard;
   $('quit').lastElementChild.textContent=t.quit;
+  const copy=updateCopy[state.lang];
+  if(live&&!state.closed&&wide.matches)$('lidHelp').textContent=copy.menu;
+  $('display').title=copy.lock;
+  updatesUI();
   tick();
 }
 function prefs(p){
@@ -122,30 +218,66 @@ function prefs(p){
   present(p);
   send('prefs',{lang:state.lang,mins:state.mins,closed:state.closed,forever:!!state.forever});
 }
+function canUseOpenLid(){
+  return state.closed&&['BUSY','LOCKED','DENIED','LOST'].includes(state.code);
+}
+function clearError(){
+  $('error').hidden=true;
+  for(const key of ['hh','mm']){
+    $(key).removeAttribute('aria-invalid');
+    $(key).removeAttribute('aria-describedby');
+  }
+}
+function invalid(field,reason){
+  clearError();
+  $('error').textContent=reason;$('error').hidden=false;
+  $(field).setAttribute('aria-invalid','true');
+  $(field).setAttribute('aria-describedby','error');
+  $(field).focus();$(field).select();
+}
 function sheet(mode){
   const t=tr();dialog=mode;returning=document.activeElement;
-  const messages={custom:[t.pick,t.hint,t.save],exit:[t.exitTitle,t.exitMsg,t.exit],auth:[t.about,t.aboutText,t.allow],issue:[...(t.issues[state.code]||t.issues.ERROR),t.ok]};
+  const messages={updates:['','',''],custom:[t.pick,t.hint,t.save],exit:[t.exitTitle,t.exitMsg,t.exit],auth:[t.about,t.aboutText,t.allow],issue:[...(t.issues[state.code]||t.issues.ERROR),t.ok]};
   const [title,body,cta]=messages[mode]; $('dialogTitle').textContent=title; $('message').textContent=body;
-  $('error').hidden=true;$('inputs').hidden=mode!=='custom';
+  $('confirm').disabled=false;$('updateFields').hidden=mode!=='updates';
+  clearError();$('inputs').hidden=mode!=='custom';
   $('hh').previousElementSibling.textContent=t.hh;$('mm').previousElementSibling.textContent=t.mm;
   $('hh').value=Math.floor(state.mins/60);$('mm').value=state.mins%60;
   $('cancel').textContent=t.cancel;$('cancel').hidden=mode==='issue';$('confirm').textContent=cta;
+  if(mode==='issue'&&canUseOpenLid()){
+    $('confirm').textContent=t.openLid;
+    $('cancel').hidden=false;
+  }
   if(mode==='issue'&&state.code==='RESTORE'&&state.authorized){
     $('confirm').textContent=t.retry;
     $('cancel').hidden=false;
   }
   $('overlay').hidden=false;
-  if(mode==='custom') {$('hh').focus();$('hh').select()} else $('confirm').focus();
+  if(mode==='updates'){updatesUI();$('cancel').focus();return;}
+  if(mode==='custom'){$('hh').focus();$('hh').select()}
+  else if(mode==='auth'||mode==='exit')$('cancel').focus();
+  else $('confirm').focus();
 }
 function dismiss(){dialog='';$('overlay').hidden=true;if(returning&&returning.focus)returning.focus();}
 function confirmSheet(){
   const mode=dialog;
+  if(mode==='updates'){
+    if($('confirm').disabled)return;
+    $('cancel').focus();
+    const status=state.update.status;
+    send(status==='available'?'installUpdate':status==='installing'?'cancelUpdate':'checkUpdate');
+    return;
+  }
   if(mode==='custom'){
     const h=$('hh').valueAsNumber,m=$('mm').valueAsNumber;
-    if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59||h*60+m<1||h*60+m>1440){$('error').textContent=tr().hint;$('error').hidden=false;return}
+    if(!Number.isInteger(h)||h<0||h>24)return invalid('hh',tr().badHours);
+    if(!Number.isInteger(m)||m<0||m>59)return invalid('mm',tr().badMinutes);
+    if(h===24&&m>0)return invalid('mm',tr().tooLong);
+    if(h===0&&m===0)return invalid('mm',tr().zero);
     prefs({mins:h*60+m});
   }
   dismiss();
+  if(mode==='issue'&&canUseOpenLid())prefs({closed:false});
   if(mode==='auth') send('start');
   if(mode==='exit') send('quit');
   if(mode==='issue'&&state.code==='RESTORE'&&state.authorized)send('retry');
@@ -157,10 +289,12 @@ $('forever').onclick=()=>prefs({forever:!state.forever});
 $('en').onclick=()=>prefs({lang:'en'});$('ko').onclick=()=>prefs({lang:'ko'});
 $('minus').onclick=()=>prefs({mins:Math.max(1,state.mins-15)});
 $('plus').onclick=()=>prefs({mins:Math.min(1440,state.mins+15)});
-$('time').onclick=$('detail').onclick=()=>sheet('custom');
+$('custom').onclick=()=>{$('custom').focus();sheet('custom')};
 for(const btn of document.querySelectorAll('[data-min]'))btn.onclick=()=>prefs({mins:+btn.dataset.min});
 $('lid').onclick=()=>prefs({closed:!state.closed});
-$('main').onclick=()=>{
+$('main').onclick=event=>{
+  // A double-click on Start must not immediately stop the new timer.
+  if(event.detail>1)return;
   if(state.code==='ACTIVE')send('stop');
   else if(state.closed&&!state.authorized)sheet('auth');
   else send('start');
@@ -169,12 +303,27 @@ $('extend').onclick=()=>send('extend');
 $('testLid').onclick=()=>send('test');
 $('display').onclick=()=>send('display');
 $('quit').onclick=()=>['ACTIVE','ADDING','AUTH','STARTING','STOPPING'].includes(state.code)?sheet('exit'):send('quit');
+$('tourEn').onclick=()=>{prefs({lang:'en'});welcome(true);};
+$('tourKo').onclick=()=>{prefs({lang:'ko'});welcome(true);};
+$('tourSkip').onclick=$('tourDone').onclick=finishTour;
+$('tourAgain').onclick=()=>{dismiss();send('showWelcome');};
+$('settings').onclick=()=>sheet('updates');
+for(const mode of ['manual','notify','auto'])$(mode).onclick=()=>send('updateMode',{mode});
+$('releaseNotes').onclick=()=>send('releaseNotes');
+$('warning').onclick=()=>sheet('issue');
+$('hh').oninput=$('mm').oninput=clearError;
 $('confirm').onclick=confirmSheet;
 $('cancel').onclick=dismiss;
 document.addEventListener('keydown',e=>{
+ if(!$('welcome').hidden&&e.key==='Escape'){e.preventDefault();finishTour();return;}
  if(dialog&&e.key==='Escape'){e.preventDefault();dismiss();}
  if(dialog==='custom'&&e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();confirmSheet()}
- if(dialog&&e.key==='Tab'){const focusable=[...$('overlay').querySelectorAll('button,input')].filter(b=>b.offsetWidth);const i=focusable.indexOf(document.activeElement);e.preventDefault();focusable[(i+(e.shiftKey?-1:1)+focusable.length)%focusable.length].focus();}
+ if(dialog&&e.key==='Tab'){const focusable=[...$('overlay').querySelectorAll('button,input')].filter(b=>b.offsetWidth&&!b.disabled);const i=focusable.indexOf(document.activeElement);e.preventDefault();focusable[(i+(e.shiftKey?-1:1)+focusable.length)%focusable.length].focus();}
 });
+window.resetPanel=()=>{
+  if(dialog==='custom'||dialog==='auth'||dialog==='exit')dismiss();
+  if(!$('welcome').hidden)$('tourTitle').focus();
+  else if(!dialog)document.querySelector('main').focus();
+};
 render();setInterval(tick,500);
 send('init');

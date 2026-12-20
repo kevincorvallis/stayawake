@@ -24,10 +24,10 @@
   };
   function layout(name){
     const scope={top:0,left:0,right:innerWidth,bottom:innerHeight};
-    const root=id('overlay').hidden?document.querySelector('main'):document.querySelector('.sheet');
+    const root=!id('welcome').hidden?id('welcome'):id('overlay').hidden?document.querySelector('main'):document.querySelector('.sheet');
     checkBox(root,scope,name);
     const r=root.getBoundingClientRect();
-    for(const el of root.querySelectorAll('button,input,label,h2,p,header,footer,#phase,#runInfo,#battery,#lidHelp,#lidTitle,#brand,#caption,#probeHelp,#probeTitle,#tryTest'))checkBox(el,r,name);
+    for(const el of root.querySelectorAll('button,input,label,h1,h2,li,strong,small,p,header,footer,#phase,#runInfo,#battery,#lidHelp,#lidTitle,#brand,#caption,#probeHelp,#probeTitle,#tryTest'))checkBox(el,r,name);
     for(const el of root.querySelectorAll('button')){
       if(!el.offsetWidth||getComputedStyle(el).visibility==='hidden') continue;
       expect(el.textContent.trim()||el.getAttribute('aria-label'),name+' empty label '+el.id);
@@ -50,17 +50,53 @@
       next('prefs',lang);
       expect(document.documentElement.lang===lang&&log.at(-1).lang===lang,'language '+lang);
       modeReady(lang);
+      window.applyNative({welcome:true});
+      expect(document.querySelector('main').inert&&local(text('tourTitle'))&&local(text('tourDone')),'welcome '+lang);
+      expect(id('welcomeFox').src===id('lakeView').src,'welcome illustration');
+      layout(lang+' first run');
+      next('prefs',ko?'tourEn':'tourKo');
+      expect(!local(text('tourTitle'))&&!id('welcome').hidden,'language inside tour');
+      next('prefs',ko?'tourKo':'tourEn');
+      next('welcomeDone',ko?'tourDone':'tourSkip');
+      window.applyNative({welcome:false});
+      expect(id('welcome').hidden&&!document.querySelector('main').inert,'exit welcome');
+      window.applyNative({welcome:true});key('tourDone','Escape');
+      expect(id('welcome').hidden&&log.at(-1).a==='welcomeDone','escape welcome');
+      window.applyNative({welcome:false});
       expect(id(lang).getAttribute('aria-pressed')==='true','locale selection '+lang);
       for(const e of ['brand','lidHelp','lidTitle','main','quit','battery','caption','phase'])expect(local(text(e)),lang+' locale '+e);
       layout(lang+' ready');
+      silent('settings');
+      for(const status of ['unavailable','idle','checking','failed','changed','current','available','installing']){
+        const update={current:'0.9.1',version:'0.9.2',checked:1797740000,status,safe:false,mode:'manual'};
+        window.applyNative({update});
+        expect(local(text('dialogTitle'))&&local(text('updateStatus')),lang+' update '+status);
+        layout(lang+' update '+status);
+        expect(id('confirm').disabled===['unavailable','checking','available','installing'].includes(status),'safe action '+status);
+        if(status==='idle'){
+          for(const key of ['manual','notify','auto']){next('updateMode',key);expect(log.at(-1).mode===key,'mode '+key);}
+          next('checkUpdate','confirm');
+        }
+        if(status==='available'){
+          silent('confirm');next('releaseNotes','releaseNotes');
+          window.applyNative({update:{...update,safe:true}});
+          layout(lang+' update with tour');next('installUpdate','confirm');
+        }
+      }
+      window.applyNative({update:{current:'0.9.2',status:'idle',mode:'manual'}});
+      silent('cancel');
+      expect(id('overlay').hidden&&!id('main').disabled,'return from updates');
       next(wide?'compact':'openWindow','openWindow');
       next('prefs','forever');
       expect(log.at(-1).forever===true&&text('time')==='∞'&&local(text('caption')),'select until stopped');
+      expect(id('custom').getAttribute('aria-label').includes(dict[lang].pick),'custom time action has one label');
+      expect(!id('time').closest('button')&&!id('caption').closest('button'),'no duplicate actions');
       layout(lang+' selected forever');
       next('start','main');
       window.applyNative({code:'ACTIVE',forever:true,started:Math.floor(Date.now()/1000)-65});
       expect(text('time')==='∞'&&text('runInfo').includes('00:01:0'),'elapsed time');
       expect(id('extend').hidden&&id('extend').disabled,'hide extension');
+      expect(id('custom').hidden&&id('readout').getAttribute('aria-hidden')==='false','expose static time when active');
       layout(lang+' running forever');
       silent('extend');next('stop','main');
       window.applyNative({code:'STOPPED'});
@@ -74,36 +110,49 @@
       }
       next('prefs','plus');expect(log.at(-1).mins===255,'+15');
       next('prefs','minus');expect(log.at(-1).mins===240,'-15');
-      id('time').focus();silent('time');
+      id('custom').focus();silent('custom');
       expect(document.activeElement===id('hh')&&!id('overlay').hidden,'custom dialog initial focus');
       key('hh','Tab',true);expect(document.activeElement===id('confirm'),'wrap backward');
       key('confirm','Tab');expect(document.activeElement===id('hh'),'wrap forward');
-      key('hh','Escape');expect(id('overlay').hidden&&document.activeElement===id('time'),'escape and restore focus');
-      silent('detail');
+      key('hh','Escape');expect(id('overlay').hidden&&document.activeElement===id('custom'),'escape and restore focus');
+      silent('custom');window.resetPanel();
+      expect(id('overlay').hidden&&document.activeElement===document.querySelector('main'),'no stale dialog or false language focus on reopen');
+      silent('custom');
       for(const [h,m] of [[0,0],[-1,42],[25,0],[24,1],[1,60],[1,-1],[1.5,0],[0,1.5],['',22],[1,'']]){
         id('hh').value=h;id('mm').value=m;silent('confirm');
+        const bad=h===''||!Number.isInteger(h)||h<0||h>24?'hh':'mm';
+        expect(document.activeElement===id(bad)&&id(bad).getAttribute('aria-invalid')==='true',lang+' corrected field '+h+'/'+m);
+        expect(text('error')!==text('message'),'specific error');
         expect(!id('error').hidden&&local(text('error'))&&!id('overlay').hidden,'reject '+h+'/'+m);
       }
       layout(lang+' validation');
+      id('mm').dispatchEvent(new Event('input'));
+      expect(id('error').hidden&&!id('mm').hasAttribute('aria-invalid'),'clear stale error');
       id('hh').value=24;id('mm').value=0;next('prefs','confirm');
       expect(text('time')==='24:00:00'&&id('plus').disabled,'maximum');silent('plus');
-      click('time');id('hh').value=0;id('mm').value=1;key('mm','Enter');
+      click('custom');id('hh').value=0;id('mm').value=1;key('mm','Enter');
       expect(log.at(-1).mins===1&&id('minus').disabled&&id('overlay').hidden,'minimum via Enter');silent('minus');
       modeReady(lang);
       next('start','main');
       active();layout(lang+' active');
+      const beforeDouble=log.length;
+      id('main').dispatchEvent(new MouseEvent('click',{detail:2}));
+      expect(log.length===beforeDouble,'ignore second click on Start');
       expect(local(text('display'))&&local(text('extend'))&&local(text('runInfo')),'active text '+lang);
       expect(id('presets').hidden&&!id('running').hidden,'active controls');
       expect(Math.abs(parseFloat(id('progress').style.width)-50)<0.1,'elapsed');
-      for(const k of ['time','minus','plus','detail','lid']){expect(id(k).disabled,'disabled '+k);silent(k);}
+      for(const k of ['custom','minus','plus','lid']){expect(id(k).disabled,'disabled '+k);silent(k);}
       next('display','display');next('extend','extend');
-      active(false,86400,86400);expect(id('extend').disabled,'disable over limit');silent('extend');layout(lang+' 24h');
-      silent('quit');expect(!id('overlay').hidden&&local(text('dialogTitle')),'quit prompt');layout(lang+' quit');
+      active(false,86400,86400);
+      expect(text('caption').startsWith(dict[lang].tomorrow),'show next day');
+      expect(id('caption').getBoundingClientRect().width<=innerWidth,'caption fits');
+      expect(id('extend').disabled,'disable over limit');silent('extend');layout(lang+' 24h');
+      silent('quit');expect(document.activeElement===id('cancel'),'safe quit focus');expect(!id('overlay').hidden&&local(text('dialogTitle')),'quit prompt');layout(lang+' quit');
       silent('cancel');expect(id('overlay').hidden,'cancel quit');
       silent('quit');next('quit','confirm');
       next('stop','main');modeReady(lang);next('quit','quit');
       next('prefs','lid');expect(log.at(-1).closed&&id('lid').getAttribute('aria-checked')==='true','closed preference');
-      silent('main');expect(local(text('message'))&&!id('overlay').hidden,'authorization sheet');layout(lang+' prompt');
+      silent('main');expect(document.activeElement===id('cancel'),'safe approval focus');expect(local(text('message'))&&!id('overlay').hidden,'authorization sheet');layout(lang+' prompt');
       silent('cancel');expect(id('overlay').hidden,'cancel auth');
       silent('main');next('start','confirm');
       for(const code of ['AUTH','STARTING','STOPPING','ADDING']){
@@ -126,8 +175,20 @@
       next('start','main');expect(id('overlay').hidden,'reuse approval');
       window.applyNative({code:'FINISHED'});layout(lang+' finished');
       for(const code of ['LOW','BUSY','LOCKED','DENIED','ERROR','LOST','RESTORE','NOHELPER']){
-        window.applyNative({code});
+        window.applyNative({closed:true,code});
         expect(!id('overlay').hidden&&local(text('dialogTitle'))&&local(text('message'))&&local(text('confirm')),lang+' '+code+' message');
+        key('confirm','Escape');
+        expect(!id('warning').hidden&&text('warning')===text('dialogTitle'),'persistent issue '+code);
+        layout(lang+' dismissed '+code);
+        silent('warning');expect(!id('overlay').hidden,'reopen issue '+code);
+        if(['BUSY','LOCKED','DENIED','LOST'].includes(code)){
+          layout(lang+' '+code);
+          expect(!id('cancel').hidden&&text('confirm')===dict[lang].openLid,'offer open lid');
+          silent('cancel');expect(state.closed,'cancel keeps mode');
+          window.applyNative({code:'READY'});window.applyNative({code});
+          next('prefs','confirm');expect(!log.at(-1).closed&&id('overlay').hidden,'change only the preference');
+          continue;
+        }
         expect(id('cancel').hidden===(code!=='RESTORE'||!state.authorized),'dismiss '+code);
         layout(lang+' '+code);if(code==='RESTORE'&&state.authorized)next('retry','confirm');else silent('confirm');expect(id('overlay').hidden,'dismiss '+code);
       }

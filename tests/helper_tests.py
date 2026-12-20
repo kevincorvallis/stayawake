@@ -21,11 +21,20 @@ mock_chown() {
     echo "$1" > owner
 }
 mock_date() { [[ $1 == +%s ]] && echo "$(<clock)"; }
-mock_sleep() { [[ $1 == 1 ]] && /bin/sleep .02; }
+mock_sleep() {
+    if [[ -f setting && $(<setting) == 1 && $(<"$session/state") == "0 READY 0" ]]; then
+        if [[ -f exit_during_check ]]; then touch gone; fi
+        if [[ -f low_during_check ]]; then echo 10 > battery; fi
+    fi
+    [[ $1 == 1 ]] && /bin/sleep .02
+}
 mock_pmset() {
     case "$*" in
         '-g')
             [[ ! -f read_fail ]] || return 1
+            if [[ -f change_after_read && -f setting ]]; then
+                if [[ -f sampled ]]; then echo 0 > setting; else echo yes > sampled; fi
+            fi
             [[ ! -f empty ]] || return 0
             echo "System-wide power settings:"
             if [[ -f setting ]]; then printf '  SleepDisabled\t\t%s\n' "$(<setting)"; fi
@@ -254,6 +263,34 @@ class Tests(unittest.TestCase):
         self.put("clock", EPOCH+10)
         self.wait_state("2 LOW 0")
         self.assertEqual(self.actions(), ["1","0"])
+
+    def test_exit_during_start_restores_sleep(self):
+        self.put("exit_during_check", 1)
+        p = self.launch()
+        self.send("1 START 120")
+        self.gone(p)
+        self.assertEqual(self.actions(), ["1", "0"])
+
+    def test_low_battery_during_start_restores_sleep(self):
+        self.put("low_during_check", 1)
+        p = self.launch()
+        self.send("1 START 120")
+        self.wait_state("1 LOW 0")
+        self.assertFalse((self.base / "stayawake-active.lock").exists())
+        self.send("2 QUIT 0")
+        self.gone(p)
+        self.assertEqual(self.actions(), ["1", "0"])
+
+    def test_override_removed_during_start(self):
+        self.put("change_after_read", 1)
+        p = self.launch()
+        self.send("1 START 120")
+        self.wait_state("1 LOST 0")
+        self.assertFalse((self.base / "stayawake-active.lock").exists())
+        self.put("setting", 1)
+        self.send("2 QUIT 0")
+        self.gone(p)
+        self.assertEqual(self.actions(), ["1"])
 
     def test_lost_override_respects_user(self):
         p = self.active()

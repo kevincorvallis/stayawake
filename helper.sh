@@ -160,6 +160,20 @@ start_timer() {
         finish ERROR
         return
     fi
+    # A competing power service can undo the change on its next poll.
+    # Keep the UI in Starting until the setting has survived that interval.
+    local sample
+    for sample in 1 2 3; do
+        /bin/sleep 1 || exit 1
+        app_alive || exit 0
+        if ! read_override; then finish ERROR; return; fi
+        if [[ $override == 0 ]]; then
+            owned=0
+            finish LOST
+            return
+        fi
+    done
+    if ! battery_check; then finish "$issue"; return; fi
     clock_now
     deadline=$((now + duration))
     next_check=$((now + 10))

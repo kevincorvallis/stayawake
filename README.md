@@ -1,21 +1,32 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake</h1>
 <p align="center"><strong>Turn off the screen. Let your Mac finish the job.</strong></p>
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.1">Release notes</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.2">Release notes</a> · <a href="LICENSE">MIT license</a></p>
 
 ![A fox asleep beside a laptop, looking out over a moonlit lake](assets/fox-by-the-lake.png)
 
 Start a download, export a movie, or let a backup finish without a bright screen in the room. Stay Awake lives in the Mac menu bar. It’s free and open source, with no ads, subscriptions, accounts, or tracking.
 
-### [Download the Mac preview · 0.9.1](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.1/Stay-Awake-0.9.1-macOS.zip)
+### [Download the Mac preview · 0.9.2](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.2/Stay-Awake-0.9.2-macOS.zip)
 
-**Apple notarized this preview.** Gatekeeper accepted the signed app. Start with the lid open. Closed-lid mode still needs a physical test.
+**Apple notarized this preview.** Gatekeeper accepted the signed app. Start with the lid open. Test closed-lid mode on your Mac before you rely on it.
 
 The app targets macOS 13 or later on Apple silicon and Intel. We tested on Apple silicon with macOS 26.
 
 1. Open the ZIP in Finder.
 2. Drag **Stay Awake** to Applications.
 3. Open the app and look for the sunrise in the menu bar.
+
+If you have 0.9.1 or earlier, finish your timer, quit and replace the app once. Version 0.9.2 adds updates inside the app.
+
+The first launch shows a short tour. Click the gear and choose **Quick tour** to see it again when the timer is idle.
+
+<details>
+<summary>See the first-launch tour</summary>
+
+<p align="center"><img src="assets/welcome.png" width="420" alt="Three steps for an overnight timer"></p>
+
+</details>
 
 ### Your first timer
 
@@ -42,11 +53,15 @@ Open Stay Awake from Applications for the larger window. Closing the window leav
 
 **Lid open** is the default. macOS keeps the Mac from idle sleep for the timer. The display can sleep on its own. This mode needs no administrator approval and changes no power settings.
 
-**Lid closed** is experimental, including on battery. We have yet to verify it with a physical lid test. It uses an undocumented system-wide sleep setting that may not work on your Mac. Keep the Mac on a hard surface with room for air. Never put it in a bag while it runs.
+**Lid closed** is experimental, including on battery. A background task kept running with the lid closed on one Apple silicon MacBook on battery. It uses an undocumented system-wide sleep setting that may not work on your Mac. To check your Mac, start a closed-lid timer and click **Test**. Follow the instructions on screen. Keep the Mac on a hard surface with room for air. Never put it in a bag while it runs.
 
 If you enable this option, macOS may ask for administrator approval. A temporary helper can reuse approval for 15 idle minutes. Quit the app to end it sooner. Stay Awake never reads or saves your password. It installs no permanent service.
 
 The timer stops at 10% or below while the battery drains. You can still lose a network connection or have an app pause its work. Avoid other sleep tools during a closed-lid timer. macOS has one shared switch and cannot tell us who changed it.
+
+Wait for the timer to start before you close the lid. If you see **Sleep setting changed**, keep the lid open. Check whether another app changes sleep settings when you unplug your Mac.
+
+If another timer controls sleep, click **Use with lid open**. This leaves the other timer alone. Click the warning above the clock to read it again.
 
 ### Stop, recover, or uninstall
 
@@ -67,8 +82,20 @@ Only if you confirm that Stay Awake left the override and no other tool needs it
 
 To uninstall, stop the timer, quit Stay Awake, and move the app to the Trash.
 
+### Updates
+
+Click the gear beside **Quit**. The sheet shows your version and the last successful check.
+
+| Choice | What happens |
+| --- | --- |
+| **Manual** (default) | Click **Check now** when you want an update. |
+| **Notify me** | The app checks daily while idle. A dot on the gear marks an update. |
+| **Automatic on Quit** | The app checks daily while idle. Use its **Quit** button to download and install an available update. |
+
+Click **Install and reopen** to update right away. Finish the timer first. If you used closed-lid mode, wait for the temporary approval to expire. Closing the window keeps the app running. It does not install an update.
+
 ### Privacy and source
 
-Your language, duration, and lid preference stay on your Mac. The app uses local system tools. It sends no analytics and makes no network requests.
+Your preferences stay on your Mac. The timer works offline. Stay Awake sends no analytics. Update checks and downloads contact GitHub, which receives normal request details such as your IP address. [Sparkle](https://sparkle-project.org/) verifies the signed update feed and download. The app does not send Sparkle a system profile.
 
 [Build and test](DEVELOPMENT.md) · [Report a problem](https://github.com/kevincorvallis/stayawake/issues) · [MIT license](LICENSE)

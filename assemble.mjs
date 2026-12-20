@@ -1,9 +1,10 @@
-// Assemble one self-contained JXA script. No downloads, no power changes.
+// Assemble the timer locally. Signed releases also embed the verified update framework.
 // On macOS, "node assemble.mjs --app" asks osacompile to make a development applet.
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
+import {embedUpdater} from './updates.mjs';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>fs.readFileSync(path,'utf8');
 const wantApp=process.argv.includes('--app');
@@ -15,7 +16,7 @@ const bundle=[
   'var COMPILED_APPLET = '+wantApp+';',
   'var PANEL_DOCUMENT = '+JSON.stringify(panel)+';',
   'var HELPER_SOURCE = '+JSON.stringify(helper)+';',
-  read('engine.js'),read('mac.js')
+  read('engine.js'),read('update-policy.js'),read('mac.js')
 ].join('\n');
 if(panel.includes('/*INLINE_CONTROLLER*/') || !panel.includes('window.applyNative'))throw Error('Missing panel controller');
 new vm.Script(bundle);
@@ -47,8 +48,8 @@ if(wantApp){
   }
   for (const [key,type,value] of [
     ['CFBundleIconFile','string','StayAwake.icns'],
-    ['CFBundleShortVersionString','string','0.9.1'],
-    ['CFBundleVersion','string','2'],
+    ['CFBundleShortVersionString','string','0.9.2'],
+    ['CFBundleVersion','string','3'],
     ['LSMinimumSystemVersion','string','13.0'],
     ['LSMultipleInstancesProhibited','bool','true'],
     ['NSSystemAdministrationUsageDescription','string','Only closed-lid timers need approval to change sleep temporarily.'],
@@ -59,6 +60,7 @@ if(wantApp){
   }
   run('/usr/bin/plutil','-lint',plist);
   const identity=process.env.STAYAWAKE_SIGN_IDENTITY;
+  if(identity)embedUpdater(out,identity);
   run('/usr/bin/codesign','--force','--options','runtime',...(identity?['--timestamp']:[]),'--sign',identity||'-',out);
   run('/usr/bin/codesign','--verify','--strict',out);
   if(!identity)console.log('Local development app built. This is an ad hoc signature, not Developer ID or notarization.');

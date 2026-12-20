@@ -2,7 +2,7 @@
 
 Install the Xcode command line tools, Node 20 or later, and Python 3. The finished app needs none of these.
 
-1. Run `node --test tests/engine.test.js` to check the timer and its messages.
+1. Run `node --test tests/*.test.js` to check the timer and its messages.
 2. Run `python3 -B tests/helper_tests.py` to test the helper with simulated power tools.
 3. Run `swift tests/panel-mac.swift` to check both languages and themes in WebKit.
 4. Run `node assemble.mjs --app` to build a local app with an ad hoc signature.
@@ -49,3 +49,20 @@ The app renews a three-minute sleep request every 90 seconds. This limits the ef
 3. Close the window and wait at least three minutes.
 4. Reopen the app and check elapsed time in both views.
 5. Check that Stop clears the request and removes **∞** from the menu bar.
+
+## Signed updates
+
+Local builds omit Sparkle unless you use Developer ID. Run `node updates.mjs --test-updater` on a Mac to download the pinned Sparkle release and compile the bridge. The builder checks the archive digest. Signed builds include the framework and its license. A fork needs its own feed URL, key pair and bundle identifier.
+
+1. Increase both version fields in `assemble.mjs`.
+2. Build with a Developer ID, notarize the app and staple the ticket.
+3. Package the app with `ditto`. Keep the ZIP and checksum in the release directory.
+4. Test an upgrade between two signed copies using a separate identifier and a local test feed.
+5. Check Manual, Notify me and Automatic on Quit. Test the in-app Quit button without choosing Install.
+6. Check that no update starts during a timer or while the helper runs. Test a failed download and cancellation.
+7. Publish the ZIP on GitHub Releases and verify a fresh download.
+8. Run Sparkle’s `generate_appcast` on a directory with the final ZIP. Use the release download URL as the prefix.
+9. Verify the enclosure URL, version, file size and signature. Publish the signed file as `updates/appcast.xml` last.
+10. Check for updates from the downloaded app.
+
+Keep the private key in the maintainer’s Keychain. Never edit a signed feed by hand. See [Sparkle’s setup guide](https://sparkle-project.org/documentation/).

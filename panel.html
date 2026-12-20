@@ -34,10 +34,17 @@ header{height:56px;justify-content:space-between;padding:0 18px}
 #phase:before{content:"";border-radius:50%;height:7px;width:7px;background:currentColor;opacity:.56}
 .active #phase:before{background:#1f8861;box-shadow:0 0 0 4px #38ac761f;opacity:1}
 .issue #phase:before{background:#c25621;opacity:1}
+#warning{text-decoration:underline;text-underline-offset:3px;line-height:16px;padding:4px;border-radius:4px}
+.issue #phase{top:14px}
+#phaseLabel:empty{display:none}
+#warning:hover{background:#80808021}
 .clockline{position:absolute;left:16px;right:16px;top:37px;display:flex;align-items:center;justify-content:space-between;height:60px}
 .step{height:32px;width:32px;display:grid;place-items:center;border:1px solid #3457471b;background:#ffffff91;color:#143b33;border-radius:50%;box-shadow:0 1px 2px #423f2510;flex-shrink:0}
 #time{display:flex;align-items:center;justify-content:center;color:inherit;min-width:168px;height:60px;border-radius:13px;line-height:1;font-variant-numeric:tabular-nums;font-size:44px;font-weight:600;letter-spacing:-1.6px}
-#time:disabled{opacity:1}
+#custom{position:absolute;inset:37px 56px auto;height:82px;border-radius:13px}
+#custom:hover{background:currentColor;opacity:.04}
+#custom:focus-visible{outline-offset:-2px}
+#custom:focus-visible:hover{opacity:1;background:none}
 #detail{position:absolute;top:97px;left:0;right:0;text-align:center;font-size:12px;opacity:.87;display:flex;align-items:center;justify-content:center;gap:5px}
 #detail .ico{width:12px;height:12px}
 .active #sunGroup{transform:translateY(-5px)}
@@ -50,6 +57,7 @@ header{height:56px;justify-content:space-between;padding:0 18px}
 .sheet{animation:appear .18s cubic-bezier(.15,.85,.56,1)}
 .active #ripple{animation:glow 4s ease-in-out infinite}
 .active #clouds{animation:drift 32s ease-in-out infinite}
+.active #running{animation:appear .2s ease-out}
 @keyframes breathe{50%{box-shadow:0 0 0 6px #55c28230}}
 @keyframes appear{from{transform:translateY(4px) scale(.985)}}
 @keyframes glow{50%{opacity:.52;transform:translateX(2px)}}
@@ -74,7 +82,12 @@ header{height:56px;justify-content:space-between;padding:0 18px}
 #display{font-size:12.5px}
 #running{gap:8px}
 #runInfo{font-size:11.5px}
-#time:focus-visible,#detail:focus-visible{outline-offset:-2px}
+.active #display{background:var(--strong);color:var(--on);box-shadow:0 2px 4px var(--shadow);height:36px}
+.active #main{background:var(--paper);color:var(--strong);box-shadow:inset 0 0 0 1.5px var(--strong)}
+.active #main:hover{background:var(--pale);filter:none}
+.active #display:hover{filter:brightness(1.07)}
+#display,#main{white-space:nowrap}
+input[aria-invalid=true]{border-color:currentColor;color:#a33f24}
 .switch{display:block;position:relative;width:35px;height:21px;border-radius:20px;background:#abb4ae;}
 .switch:after{content:"";display:block;position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #00180b48;transition:transform .18s}
 .mode[aria-checked=true] .switch{background:#228057}
@@ -98,7 +111,7 @@ p{margin:0 0 14px;font-size:13px;line-height:1.52;color:var(--muted);white-space
 .sheet button{font-size:13px;height:36px;border-radius:9px}
 label{flex:1;font-weight:520;font-size:12px;color:var(--muted)}
 input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums;background:var(--pale);color:var(--ink)}
-#error{color:#b45034}
+#error{color:#a33f24}
 #preview{display:none}
 @media(prefers-color-scheme:dark){
 :root{--paper:#1e2725;--ink:#f0f5f1;--muted:#bac7c1;--line:#384541;--pale:#303d38;--strong:#96e0bb;--on:#123d2d;--shadow:#0002}
@@ -112,7 +125,8 @@ input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid va
 .issue #phase:before{background:#ffc184}
 .step{background:#1d393da8;color:white;border-color:#ffffff40}
 .switch{background:#6f7b76}
-#error{color:#ffae87}
+#error,input[aria-invalid=true]{color:#ffae87}
+@media(max-width:479px){#detail{opacity:1;text-shadow:0 1px 3px #0c302e;background:#102f2eaa;width:max-content;padding:3px 9px;top:94px;border-radius:12px;margin:auto}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 #openWindow{display:grid;place-items:center;margin-left:8px;height:27px;width:28px;border-radius:7px;color:var(--muted)}
@@ -121,20 +135,21 @@ header .langs{margin-left:auto}
 #lakeView{display:none}
 @media(min-width:480px){
   main{width:100%;height:100%;--inset:36px}
-  header{position:absolute;bottom:0;right:94px;height:60px;padding:0;z-index:1}
+  header{position:absolute;bottom:0;right:136px;height:60px;padding:0;z-index:1}
   header .brand,.scene>svg{display:none}
   #lakeView{display:block;width:100%;height:auto;aspect-ratio:3;object-fit:cover;flex:none}
   .scene{height:144px;border-radius:0;color:var(--ink);background:none;margin:0}
   .scene:after{content:none}
   #phase{top:19px;font-size:14px;font-weight:600;letter-spacing:.1px}
   .clockline{top:37px;height:76px;left:66px;right:66px}
+  #custom{inset:37px 118px auto;height:101px}
   #time{height:76px;font-size:62px;font-weight:580;letter-spacing:-2px}
   .step{width:38px;height:38px;background:var(--pale);color:var(--ink);border:0;box-shadow:none}
   .step .ico{width:20px;height:20px}
   #detail{top:111px;font-size:14px;color:var(--strong);height:24px}
   .presets,#running{height:65px;margin:0 var(--inset);gap:10px;padding-bottom:9px;box-sizing:border-box}
   .presets button,#display{height:39px;font-size:15px}
-  #display{padding:0 14px;gap:7px}
+  .active #display{padding:0 18px;gap:7px;height:42px}
   #runInfo{font-size:13px}
   .mode{margin:0 var(--inset);min-height:76px;gap:14px}
   .mode .ico{width:27px;height:27px}
@@ -167,6 +182,61 @@ header .langs{margin-left:auto}
   .mode strong{font-weight:620}
 }
 .langs button:focus-visible{outline-offset:-2px}
+main:focus,#tourTitle:focus{outline:none}
+.langs button[aria-pressed=true]{color:var(--strong);font-weight:700}
+#langs button{height:24px}
+#phase{line-height:16px}
+#confirm{padding:0 8px}
+
+#settings{width:30px;height:28px;display:grid;place-items:center;border-radius:8px;margin-left:auto;margin-right:10px;position:relative}
+#settings:hover{background:var(--pale)}
+#settings .ico{width:18px;height:18px}
+#settings.available:after{content:"";position:absolute;right:1px;top:1px;border:2px solid var(--paper);background:var(--accent);width:8px;height:8px;border-radius:50%}
+#updateFields{padding-bottom:14px}
+#updateChoices{display:grid;gap:5px;margin-bottom:10px}
+#updateChoices button{text-align:left;background:var(--pale);padding:9px 12px;height:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+#updateChoices button:before{content:"";flex:none;border:1.5px solid var(--muted);width:12px;height:12px;border-radius:50%}
+#updateChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--strong);color:var(--strong)}
+#updateChoices button[aria-pressed=true]:before{background:var(--strong);border-color:var(--strong);box-shadow:inset 0 0 0 2px var(--pale)}
+#updateChoices small{display:block;color:var(--muted);font-weight:400;font-size:12px;line-height:16px;margin-top:2px}
+#updateStatus{font-size:12px;line-height:17px;font-weight:550;color:var(--strong)}
+#releaseNotes{font-size:12px;height:24px;text-decoration:underline;text-underline-offset:2px}
+#lastChecked{color:var(--muted);font-size:11.5px;line-height:16px;margin-top:4px}
+.sheet{max-height:calc(100% - 20px);overflow:auto}
+#updateFields button{transition:none}
+
+#welcome{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:var(--paper);overflow:auto}
+#welcome img{display:block;width:100%;aspect-ratio:3;object-fit:cover;flex:none}
+.tour{display:flex;flex:1;flex-direction:column;padding:25px 36px;gap:14px}
+.tourHeading{display:flex;align-items:center;justify-content:space-between}
+.tour h1{font-size:25px;letter-spacing:-.8px;line-height:1.3;margin:0}
+.tour ol{display:flex;flex-direction:column;justify-content:space-evenly;list-style:none;margin:0;padding:0;flex:1;gap:8px}
+.tour li{display:flex;align-items:center;gap:16px}
+.tour li b{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--pale);color:var(--strong);flex:none}
+.tour li .ico{width:23px;height:23px}
+.tour strong{font-size:15px;font-weight:620;display:block}
+.tour small{font-size:13px;line-height:18px;color:var(--muted);display:block;margin-top:3px}
+.tour .primary{height:48px;font-size:16px;flex:none}
+.tour .small{justify-content:center;font-size:12px;color:var(--muted)}
+#tourSkip{position:absolute;right:16px;top:15px;padding:6px 12px;border-radius:16px;background:#112c27cf;color:white;font-weight:550;font-size:12px}
+#tourAgain{height:24px;font-size:12px;text-decoration:underline;text-underline-offset:2px;margin-right:12px}
+@media(max-width:479px){
+  .tour{padding:15px 20px;gap:9px}
+  .tour h1{font-size:19px}
+  .tour li{gap:12px}
+  .tour li b{width:34px;height:34px;border-radius:11px}
+  .tour strong{font-size:13px}
+  .tour small{font-size:12px;line-height:16px}
+  .tour .primary{height:42px;font-size:14px}
+  #updateFields{padding-bottom:6px}
+  #updateChoices button{padding:7px 10px}
+  .sheet{padding:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #welcome .tour li{animation:appear .28s ease-out backwards}
+  #welcome li:nth-child(2){animation-delay:.06s}
+  #welcome li:nth-child(3){animation-delay:.12s}
+}
 </style>
 </head>
 <body>
@@ -179,7 +249,7 @@ header .langs{margin-left:auto}
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8.5 11.5 2.5 2.6 4.5-5"/></symbol>
 <symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1Z M14 6l4 4"/></symbol>
 </defs></svg>
-<main>
+<main tabindex="-1">
 <header>
 <div class="brand"><svg width="25" height="25" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#155847"/><circle cx="16" cy="16" r="7" fill="#ffd78c"/><path d="M3 21q5-5 13-2t13-3v5q-8 6-16 3T3 25" fill="#87caa3"/><path d="M7 12 5 11M10 8 9 6M16 6V4m6 4 1-2m2 6 2-1" stroke="#ffe6a3" stroke-width="1.6" stroke-linecap="round"/></svg><span id="brand">Stay Awake</span></div>
 <div class="langs" role="group" id="langs" aria-label="Language"><button id="en" lang="en">EN</button><button id="ko" lang="ko">한국어</button></div>
@@ -210,19 +280,38 @@ header .langs{margin-left:auto}
 <g fill="#0f382f"><path d="M0 162l56 9 28 5 34 11H0Zm332-9-45 13-9 2-25 4-39 15h118Z"/><use href="#pine" transform="translate(19 126) scale(2)"/><use href="#pine" transform="translate(50 142) scale(1.4)"/><use href="#pine" transform="translate(89 153) scale(1.17)"/><use href="#pine" transform="translate(267 149) scale(1.08)"/><use href="#pine" transform="translate(292 127) scale(1.7)"/><use href="#pine" transform="translate(324 117) scale(2.28)"/></g>
 <use href="#bird" transform="translate(51 104) scale(.9)"/><use href="#bird" transform="translate(69 97) scale(.6)"/><use href="#bird" transform="translate(76 111) scale(.72)"/>
 </svg>
-<div id="phase" role="status"></div>
-<div class="clockline"><button class="step" id="minus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="time" dir="ltr">02:00:00</button><button class="step" id="plus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
-<button id="detail"><svg aria-hidden="true" class="ico" id="pen"><use href="#edit"/></svg><span id="caption"></span></button>
+<div id="phase" role="status"><span id="phaseLabel"></span><button id="warning" hidden></button></div>
+<div class="clockline"><button class="step" id="minus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><div id="readout"><span id="time" dir="ltr">02:00:00</span></div><button class="step" id="plus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div id="detail"><svg aria-hidden="true" class="ico" id="pen"><use href="#edit"/></svg><span id="caption"></span></div>
+<button id="custom"></button>
 </div>
 <div id="presets" class="presets"><button data-min="30"></button><button data-min="60"></button><button data-min="120"></button><button data-min="240"></button><button id="forever"></button></div>
-<div id="running" hidden><button id="display"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button><div class="meter"><div id="progress"></div></div><span id="runInfo"></span></div>
-<button class="mode" id="lid" role="switch"><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="lidTitle"></strong><small id="lidHelp"></small></span><i class="switch"></i></button>
+<div id="running" hidden><button id="display"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button><div class="meter" aria-hidden="true"><div id="progress"></div></div><span id="runInfo"></span></div>
+<button class="mode" id="lid" role="switch" aria-labelledby="lidTitle" aria-describedby="lidHelp"><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="lidTitle"></strong><small id="lidHelp"></small></span><i class="switch"></i></button>
 <button class="mode" id="testLid" hidden><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="probeTitle"></strong><small id="probeHelp" aria-live="polite"></small></span><b id="tryTest"></b></button>
 <div class="action"><button class="primary" id="main"><svg aria-hidden="true" class="ico"><use id="mainIcon" href="#play"/></svg><span id="actionText"></span></button><button class="secondary" id="extend" hidden></button></div>
-<footer><span class="small"><svg aria-hidden="true" class="ico"><use href="#shield"/></svg><span id="battery"></span></span><button id="quit" class="inline"><svg aria-hidden="true" class="ico"><use href="#power"/></svg><span></span></button></footer>
-<div class="shade" id="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
-<h2 id="dialogTitle"></h2><p id="message"></p><div class="row" id="inputs"><label><span></span><input type="number" id="hh" min="0" max="24" step="1"></label><label><span></span><input type="number" id="mm" min="0" max="59" step="1"></label></div><p id="error" role="alert" hidden></p><div class="row"><button id="cancel" class="secondary"></button><button id="confirm" class="primary"></button></div></div></div>
+<footer><span class="small"><svg aria-hidden="true" class="ico"><use href="#shield"/></svg><span id="battery"></span></span><button id="settings"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.7 2.5 2.2.9 2.3-1.2 2.6 3.1-1.4 2 .6 2.3 2 1-.9 4-2.6.1-1.4 1.9.4 2.3-3.7 1.6-1.6-1.9h-2.4l-1.6 1.9-3.7-1.6.4-2.3-1.4-1.9-2.6-.1-.9-4 2-1 .6-2.3-1.4-2 2.6-3.1 2.3 1.2 2.2-.9Z"/></svg></button><button id="quit" class="inline"><svg aria-hidden="true" class="ico"><use href="#power"/></svg><span></span></button></footer>
+<div class="shade" id="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="message">
+<h2 id="dialogTitle"></h2><p id="message"></p><div id="updateFields" hidden>
+<div id="updateChoices" role="group" aria-labelledby="dialogTitle"><button id="manual"></button><button id="notify"></button><button id="auto"></button></div>
+<div id="updateStatus" role="status"></div><div id="lastChecked"></div>
+<button id="tourAgain"></button><button id="releaseNotes" hidden></button></div>
+<div class="row" id="inputs"><label><span></span><input type="number" id="hh" min="0" max="24" step="1"></label><label><span></span><input type="number" id="mm" min="0" max="59" step="1"></label></div><p id="error" role="alert" hidden></p><div class="row"><button id="cancel" class="secondary"></button><button id="confirm" class="primary"></button></div></div></div>
 </main>
+<section id="welcome" aria-labelledby="tourTitle" hidden>
+<img id="welcomeFox" alt="">
+<button id="tourSkip"></button>
+<div class="tour">
+<div class="tourHeading"><h1 tabindex="-1" id="tourTitle"></h1><div class="langs" id="tourLang" role="group"><button id="tourEn" lang="en">EN</button><button id="tourKo" lang="ko">한국어</button></div></div>
+<ol>
+<li><b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></b><div><strong></strong><small></small></div></li>
+<li><b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></b><div><strong></strong><small></small></div></li>
+<li><b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17h20M5 20h14M6 17a6 6 0 0 1 12 0M12 4v3M4 7l2 2m14-2-2 2M2 12l2 1m18-1-2 1"/></svg></b><div><strong></strong><small></small></div></li>
+</ol>
+<button id="tourDone" class="primary"></button>
+<span class="small"><svg aria-hidden="true" class="ico"><use href="#shield"/></svg><span id="tourGuard"></span></span>
+</div>
+</section>
 <script>
 /*INLINE_CONTROLLER*/
 </script>

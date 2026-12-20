@@ -1,7 +1,7 @@
 // JavaScript for Automation (JXA), run locally by macOS. All resources are embedded at build time.
 ObjC.import('Cocoa');
 ObjC.import('WebKit');
-var mainWindow, fullView, compactView;
+var mainWindow, fullView, compactView, updates, welcomeVisible=false;
 var app, item, popup, browser, events, ticker, controller, preferences, service, activity;
 var lastModel='', lastTitle='', ready=false, quitting=false, parentPID=0, ownerID=0, firstShow=true;
 function unbox(value){try{return ObjC.unwrap(value);}catch(e){return null;}}
@@ -98,6 +98,28 @@ function loadPrefs(){
   var lang=String(unbox($.NSLocale.preferredLanguages.firstObject)||'en');
   return {lang:/^ko/i.test(lang)?'ko':'en',mins:120,closed:false};
 }
+function loadUpdates(){
+  var bundle=$.NSBundle.mainBundle, driver=null, settings={};
+  var current=unbox(bundle.objectForInfoDictionaryKey('CFBundleShortVersionString'))||'';
+  try{
+    var path=unbox(bundle.builtInPlugInsPath)+'/StayAwakeUpdates.bundle';
+    if($.NSFileManager.defaultManager.fileExistsAtPath($(path))){
+      var plugin=$.NSBundle.bundleWithPath($(path));
+      if(plugin.load)driver=plugin.principalClass.alloc.init;
+    }
+  }catch(e){console.log('Update module unavailable: '+String(e));driver=null;}
+  try{settings=JSON.parse(unbox(preferences.stringForKey('updates'))||'{}');}catch(e){}
+  return new UpdatePolicy({
+    now:epoch,current:current,quit:closeApp,
+    status:function(){return driver?unbox(driver.status):'unavailable';},
+    version:function(){return driver?unbox(driver.version):'';},
+    check:function(){driver.lookUp;},
+    install:function(quit){driver.installOnQuit(quit);},
+    cancelable:function(){return !!driver.canCancel;},
+    cancel:function(){driver.cancelDownload;},
+    save:function(value){preferences.setObjectForKey($(JSON.stringify(value)),'updates');preferences.synchronize;}
+  },settings);
+}
 function announce(title,description){
   var alert=$.NSAlert.alloc.init;
   alert.messageText=$(title);alert.informativeText=$(description);
@@ -137,6 +159,7 @@ function showWindow(){
   app.activateIgnoringOtherApps(true);
   mainWindow.makeKeyAndOrderFront(item.button);
   publish(true);
+  notifyScript('window.resetPanel()');
 }
 function show(){
   if(mainWindow.visible)mainWindow.orderOut(item.button);
@@ -144,6 +167,7 @@ function show(){
   app.activateIgnoringOtherApps(true);
   popup.showRelativeToRectOfViewPreferredEdge(item.button.bounds,item.button,1);
   publish(true);
+  notifyScript('window.resetPanel()');
 }
 function notifyScript(js){browser.evaluateJavaScriptCompletionHandler($(js),function(result,error){});}
 function publish(force){
@@ -170,7 +194,7 @@ function publish(force){
     item.button.setAccessibilityLabel($(description));
     lastTitle=title+s.lang;
   }
-  var json=JSON.stringify(s);
+  var json=JSON.stringify(Object.assign({},s,{update:updates.model(s),welcome:welcomeVisible}));
   if(ready&&(force||lastModel!==json)){
     notifyScript('window.applyNative('+json+')');
     lastModel=json;
@@ -178,7 +202,7 @@ function publish(force){
 }
 function tick(){
   if(!service||quitting)return;
-  try{service.tick();publish(false);}
+  try{service.tick();updates.tick(service.state);publish(false);}
   catch(e){console.log('Timer update failed: '+String(e));}
 }
 function receive(msg){
@@ -195,7 +219,13 @@ function receive(msg){
       showWindow();
     }else if(m.a==='compact'){
       show();
-    }else service.accept(m);
+    }else if(m.a==='welcomeDone'){
+      welcomeVisible=false;preferences.setBoolForKey(true,'welcomeSeen');
+    }else if(m.a==='showWelcome'&&updates.model(service.state).safe){
+      welcomeVisible=true;service.accept({a:'prefs'});
+    }else if(m.a==='releaseNotes'){
+      $.NSWorkspace.sharedWorkspace.openURL($.NSURL.URLWithString('https://github.com/kevincorvallis/stayawake/releases'));
+    }else if(!updates.handle(m,service.state))service.accept(m);
     publish(true);
   }catch(e){console.log('Panel action failed: '+String(e));}
 }
@@ -206,7 +236,9 @@ function run(){
     parentPID=Number($.NSProcessInfo.processInfo.processIdentifier);
     ownerID=Number(query('/usr/bin/id',['-u']));
     preferences=$.NSUserDefaults.standardUserDefaults;
+    welcomeVisible=!preferences.boolForKey('welcomeSeen')&&!unbox(preferences.stringForKey('settings'));
     service=new StayAwakeEngine(port(),loadPrefs());
+    updates=loadUpdates();
     ObjC.registerSubclass({name:'StayAwakePanelEvents',superclass:'NSObject',methods:{
       'webViewWebContentProcessDidTerminate:':{types:['void',['id']],implementation:function(web){
         ready=false;lastModel='';web.loadHTMLStringBaseURL($(PANEL_DOCUMENT),$.NSURL.URLWithString("about:blank"));
