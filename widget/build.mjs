@@ -7,12 +7,15 @@ function plist(path,values){
   run('/usr/bin/plutil','-convert','xml1',path);
 }
 
+// WidgetKit enters through the extension host before it calls Swift's @main.
 function compile(target,source,extension){
   const slices=['arm64','x86_64'].map(arch=>{
     const output='build/'+source+'-'+arch;
     run('/usr/bin/xcrun','swiftc','-O','-warnings-as-errors','-parse-as-library',
-      '-target',arch+'-apple-macos13.0',...(extension?['-application-extension']:['-emit-library','-Xlinker','-install_name','-Xlinker','@rpath/'+source]),
+      '-target',arch+'-apple-macos13.0',...(extension?['-application-extension','-Xlinker','-e','-Xlinker','_NSExtensionMain']:['-emit-library','-Xlinker','-install_name','-Xlinker','@rpath/'+source]),
       'widget/TimerSnapshot.swift','widget/'+source+'.swift','-o',output);
+    if(extension&&!execFileSync('/usr/bin/nm',['-u',output],{encoding:'utf8'}).split('\n').some(line=>line.trim().endsWith('_NSExtensionMain')))
+      throw Error('The widget must link the macOS extension entry point.');
     return output;
   });
   run('/usr/bin/lipo','-create',...slices,'-output',target);
@@ -54,4 +57,9 @@ export function embedWidget(app,identity){
     run('/usr/bin/codesign','--force','--timestamp','--options','runtime','--sign',identity,
       ...(extension?['--entitlements','build/widget.entitlements']:[]),path);
   }
+}
+
+if(process.argv.includes('--test-widget-build')){
+  fs.mkdirSync('build',{recursive:true});
+  compile('build/TimerWidget','TimerWidget',true);
 }
