@@ -17,5 +17,9 @@ jobs:
       - run: node updates.mjs --test-updater
       - run: python3 -B tests/helper_tests.py
       - run: swift tests/panel-mac.swift
+      - run: swiftc -parse-as-library -application-extension -typecheck widget/TimerSnapshot.swift widget/TimerWidget.swift
+      - run: swiftc -parse-as-library -typecheck widget/TimerSnapshot.swift widget/WidgetBridge.swift
+      - run: swiftc -D WIDGET_TEST widget/TimerSnapshot.swift widget/TimerWidget.swift tests/widget-mac.swift -o build/test-widget
+      - run: build/test-widget
       - run: node assemble.mjs --app
       - run: node --check build/StayAwake.js

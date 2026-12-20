@@ -98,6 +98,25 @@ function loadPrefs(){
   var lang=String(unbox($.NSLocale.preferredLanguages.firstObject)||'en');
   return {lang:/^ko/i.test(lang)?'ko':'en',mins:120,closed:false};
 }
+var widgetDriver=null, lastWidget='', refreshWidget=0;
+function loadWidget(){
+  try{
+    var path=unbox($.NSBundle.mainBundle.builtInPlugInsPath)+'/WidgetBridge.bundle';
+    if(!$.NSFileManager.defaultManager.fileExistsAtPath($(path)))return;
+    var plugin=$.NSBundle.bundleWithPath($(path));
+    if(plugin.load)widgetDriver=plugin.principalClass.alloc.init;
+  }catch(e){console.log('Widget module unavailable: '+String(e));}
+}
+function publishWidget(s,quit){
+  if(!widgetDriver)return;
+  try{
+    var json=JSON.stringify(widgetState(s,quit));
+    if(!quit&&json===lastWidget&&epoch()<refreshWidget)return;
+    var ok=widgetDriver.publish($(json));
+    lastWidget=json;
+    refreshWidget=ok?(s.end?epoch()+300:Infinity):epoch()+30;
+  }catch(e){widgetDriver=null;console.log('Widget update unavailable: '+String(e));}
+}
 function loadUpdates(){
   var bundle=$.NSBundle.mainBundle, driver=null, settings={};
   var current=unbox(bundle.objectForInfoDictionaryKey('CFBundleShortVersionString'))||'';
@@ -128,6 +147,7 @@ function announce(title,description){
 function closeApp(){
   if(quitting)return;
   quitting=true;
+  if(service)publishWidget(service.state,true);
   if(ticker)ticker.invalidate;
   if(activity)$.NSProcessInfo.processInfo.endActivity(activity);
   if(item)$.NSStatusBar.systemStatusBar.removeStatusItem(item);
@@ -173,6 +193,7 @@ function notifyScript(js){browser.evaluateJavaScriptCompletionHandler($(js),func
 function publish(force){
   if(quitting||!service)return;
   var s=service.state, left=Math.max(0,s.end-epoch()), mins=Math.ceil(left/60);
+  publishWidget(s,false);
   var ko=s.lang==='ko',live=s.code==='ACTIVE'||s.code==='ADDING',title='';
   if(live&&s.forever)title=' ∞';
   else if(live)title=' '+Math.floor(mins/60)+':'+('0'+mins%60).slice(-2);
@@ -239,6 +260,7 @@ function run(){
     welcomeVisible=!preferences.boolForKey('welcomeSeen')&&!unbox(preferences.stringForKey('settings'));
     service=new StayAwakeEngine(port(),loadPrefs());
     updates=loadUpdates();
+    loadWidget();
     ObjC.registerSubclass({name:'StayAwakePanelEvents',superclass:'NSObject',methods:{
       'webViewWebContentProcessDidTerminate:':{types:['void',['id']],implementation:function(web){
         ready=false;lastModel='';web.loadHTMLStringBaseURL($(PANEL_DOCUMENT),$.NSURL.URLWithString("about:blank"));

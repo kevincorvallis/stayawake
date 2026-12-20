@@ -66,3 +66,17 @@ Local builds omit Sparkle unless you use Developer ID. Run `node updates.mjs --t
 10. Check for updates from the downloaded app.
 
 Keep the private key in the maintainer’s Keychain. Never edit a signed feed by hand. See [Sparkle’s setup guide](https://sparkle-project.org/documentation/).
+
+## Notification Center widget
+
+Developer ID builds include a SwiftUI widget and a small bridge. Use the full signing identity with the team ID in parentheses. Both targets share one [macOS app group](https://developer.apple.com/documentation/xcode/accessing-app-group-containers). The widget runs in the App Sandbox. It reads the language, mode, deadline and unlimited flag from a local file. The app never reads this file to start a timer.
+
+1. Run `mkdir -p build`.
+2. Run `swiftc -D WIDGET_TEST widget/TimerSnapshot.swift widget/TimerWidget.swift tests/widget-mac.swift -o build/test-widget`.
+3. Run `build/test-widget` to check deadlines, stale data, both languages and unlimited sessions.
+4. Run `build/test-widget build` to render all 24 previews.
+5. Launch the signed app, then add its small widget to Notification Center.
+6. Check the idle view, countdown, extension, unlimited mode, language change and Stop.
+7. Click the widget to confirm it opens the timer window.
+
+WidgetKit controls refresh timing. The countdown uses a date range and a separate entry at expiry. The app refreshes a live snapshot at least every five minutes. On its next read, the widget flags a timed session if the snapshot is over ten minutes old. The app remains the source of truth.

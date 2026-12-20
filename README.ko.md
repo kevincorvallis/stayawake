@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake · 잠자기 방지</h1>
 <p align="center"><strong>화면은 꺼도 Mac은 계속 일해요.</strong></p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.4">출시 안내</a> · <a href="LICENSE">MIT 라이선스</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.5">출시 안내</a> · <a href="LICENSE">MIT 라이선스</a></p>
 
 ![달빛이 비치는 호숫가에서 노트북 옆에 잠든 여우](assets/fox-by-the-lake.png)
 
 파일을 내려받거나 동영상을 내보낼 때 밤새 화면을 켜 둘 필요가 없어요. Mac 메뉴 막대에서 타이머를 켜고 화면만 끄세요. 누구나 무료로 쓸 수 있는 오픈 소스 앱이에요. 광고나 구독, 회원 가입도 없어요.
 
-### [Mac용 미리 보기 버전 0.9.4 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.4/Stay-Awake-0.9.4-macOS.zip)
+### [Mac용 미리 보기 버전 0.9.5 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.5/Stay-Awake-0.9.5-macOS.zip)
 
 **Apple 공증을 받은 미리 보기 버전이에요.** Gatekeeper 검사도 통과했어요. 먼저 덮개를 열고 써 보세요. 중요한 작업을 맡기기 전에 내 Mac에서도 덮개를 닫고 테스트해 보세요.
 
@@ -50,6 +50,17 @@ macOS 13 이상을 쓰는 Apple Silicon Mac과 Intel Mac용으로 만들었어�
 <p align="center"><img src="assets/demo.gif" width="450" alt="1분 타이머에 15분을 추가한 뒤 중지하는 모습"></p>
 
 </details>
+
+### 알림 센터에 위젯 추가하기
+
+<p align="center"><img src="assets/widget-ko.png" width="155" alt="화면 켜기 모드에서 남은 시간"> &nbsp; <img src="assets/widget-dark-ko.png" width="155" alt="다크 모드에서 시간 제한 없이 실행 중인 위젯"></p>
+
+1. Stay Awake를 한 번 여세요.
+2. 메뉴 막대에서 날짜를 누르세요.
+3. **위젯 편집**을 누르고 **Stay Awake**를 검색하세요.
+4. 작은 위젯을 누른 뒤 **완료**를 누르세요.
+
+위젯을 누르면 타이머 창이 열려요. macOS가 위젯을 업데이트해서 표시가 조금 늦을 수 있어요. 현재 상태는 메뉴 막대에서 확인하세요. 위치를 바꾸려면 [Apple의 위젯 안내](https://support.apple.com/ko-kr/guide/mac-help/mchl52be5da5/mac)를 참고하세요.
 
 ### 화면도 계속 켜 두고 싶으세요?
 
@@ -117,6 +128,6 @@ Stay Awake가 남긴 설정이고 다른 앱에 필요하지 않다고 확인한
 
 ### 개인 정보와 소스 코드
 
-설정은 이 Mac에만 저장해요. 타이머는 인터넷 없이도 작동하고 사용 기록을 보내지 않아요. 업데이트를 확인하거나 내려받을 때는 GitHub에 접속해요. 이때 IP 주소 등 일반적인 접속 정보가 GitHub에 전달돼요. [Sparkle](https://sparkle-project.org/)이 업데이트 목록과 파일의 서명을 확인해요. 시스템 프로필은 전송하지 않아요.
+설정은 이 Mac에만 저장해요. 앱과 위젯은 언어, 모드, 종료 시각, 시간 제한 여부만 공유해요. 타이머는 인터넷 없이도 작동하고 사용 기록을 보내지 않아요. 업데이트를 확인하거나 내려받을 때는 GitHub에 접속해요. 이때 IP 주소 등 일반적인 접속 정보가 GitHub에 전달돼요. [Sparkle](https://sparkle-project.org/)이 업데이트 목록과 파일의 서명을 확인해요. 시스템 프로필은 전송하지 않아요.
 
 [빌드 및 테스트 안내](DEVELOPMENT.md) · [문제 신고](https://github.com/kevincorvallis/stayawake/issues) · [MIT 라이선스](LICENSE)

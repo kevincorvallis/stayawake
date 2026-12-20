@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake</h1>
 <p align="center"><strong>Turn off the screen. Let your Mac finish the job.</strong></p>
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.4">Release notes</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.5">Release notes</a> · <a href="LICENSE">MIT license</a></p>
 
 ![A fox asleep beside a laptop, looking out over a moonlit lake](assets/fox-by-the-lake.png)
 
 Start a download, export a movie, or let a backup finish without a bright screen in the room. Stay Awake lives in the Mac menu bar. It’s free and open source, with no ads, subscriptions, accounts, or tracking.
 
-### [Download the Mac preview · 0.9.4](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.4/Stay-Awake-0.9.4-macOS.zip)
+### [Download the Mac preview · 0.9.5](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.5/Stay-Awake-0.9.5-macOS.zip)
 
 **Apple notarized this preview.** Gatekeeper accepted the signed app. Start with the lid open. Test closed-lid mode on your Mac before you rely on it.
 
@@ -48,6 +48,17 @@ Open Stay Awake from Applications for the larger window. Closing the window leav
 <p align="center"><img src="assets/demo.gif" width="450" alt="A short timer counts down, gains fifteen minutes and stops"></p>
 
 </details>
+
+### Put the timer in Notification Center
+
+<p align="center"><img src="assets/widget.png" width="155" alt="Screen on countdown"> &nbsp; <img src="assets/widget-dark.png" width="155" alt="An unlimited timer in dark mode"></p>
+
+1. Open Stay Awake once.
+2. Click the date in the menu bar.
+3. Click **Edit Widgets** and search for **Stay Awake**.
+4. Click the small widget, then **Done**.
+
+Click the widget to open the controls. macOS may take a moment to show changes. Check the menu bar for the current status. [Apple’s widget guide](https://support.apple.com/guide/mac-help/mchl52be5da5/mac) also explains how to move the widget.
 
 ### Need the screen to stay on?
 
@@ -115,6 +126,6 @@ Click **Install and reopen** to update right away. Finish the timer first. If yo
 
 ### Privacy and source
 
-Your preferences stay on your Mac. The timer works offline. Stay Awake sends no analytics. Update checks and downloads contact GitHub, which receives normal request details such as your IP address. [Sparkle](https://sparkle-project.org/) verifies the signed update feed and download. The app does not send Sparkle a system profile.
+Your preferences stay on your Mac. The app shares only your language, mode, timer deadline and unlimited choice with its local widget. The timer works offline. Stay Awake sends no analytics. Update checks and downloads contact GitHub, which receives normal request details such as your IP address. [Sparkle](https://sparkle-project.org/) verifies the signed update feed and download. The app does not send Sparkle a system profile.
 
 [Build and test](DEVELOPMENT.md) · [Report a problem](https://github.com/kevincorvallis/stayawake/issues) · [MIT license](LICENSE)
