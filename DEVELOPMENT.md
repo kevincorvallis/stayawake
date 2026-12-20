@@ -1,0 +1,41 @@
+# Build and test on a Mac
+
+Install the Xcode command line tools, Node 20 or later, and Python 3. The finished app needs none of these.
+
+1. Run `node --test tests/engine.test.js` to check the timer and its messages.
+2. Run `python3 -B tests/helper_tests.py` to test the helper with simulated power tools.
+3. Run `swift tests/panel-mac.swift` to check both languages and themes in WebKit.
+4. Run `node assemble.mjs --app` to build a local app with an ad hoc signature.
+5. Run `node --check build/StayAwake.js` to check the combined script.
+6. Quit any other copy before you open `build/Stay Awake.app`.
+
+Move an earlier build aside before you build again. Set `STAYAWAKE_SIGN_IDENTITY` to a Developer ID Application identity for distribution. The build adds a secure timestamp in that case. Apple notarization is a separate step.
+
+The Mac tests use a simulated device for the panel. They do not need administrator access or change power settings. The GTK scripts only support a dedicated Linux test host.
+
+## Check a release
+
+1. Record `pmset -g`, `pmset -g custom`, `pmset -g batt`, and `pmset -g assertions`.
+2. Start a one-minute timer with the lid open.
+3. Check the new idle sleep request and its process ID.
+4. Turn off the display and record timestamps from a background task.
+5. Compare those timestamps with the display events in `pmset -g log`.
+6. Check that the request disappears at expiry.
+7. Repeat for extension, Stop, Quit, and a forced app exit.
+8. Test both languages and both appearances, including keyboard controls and VoiceOver.
+
+## Closed-lid checks
+
+Leave an existing sleep override alone. Check that the app reports the conflict without an approval request. Use a separate session with normal sleep for the remaining checks.
+
+1. Cancel the approval request and check that sleep still works.
+2. Start a short closed-lid timer and approve the macOS request.
+3. Check for `SleepDisabled 1` and compare the other power settings.
+4. Start an independent task that records timestamps and lid state each second.
+5. On battery, choose **Test** and close the lid for 20 seconds on a ventilated desk.
+6. Reopen the lid and compare the task log, test result, and sleep log.
+7. Check restoration after Stop, expiry, Quit, and forced app exit.
+8. Check approval reuse and expiry on either side of 15 idle minutes.
+9. Connect and disconnect power during a timer.
+
+Simulate low battery and helper failure. Never run the helper by hand as root. The helper accepts only bounded timer commands for a temporary session. It checks the app process, user ID, and process start time. It refuses a second lock or an existing override. The shared macOS setting has no owner field. Another tool can race with these checks. See [recovery](README.md#stop-recover-or-uninstall).

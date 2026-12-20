@@ -1,0 +1,63 @@
+// Assemble one self-contained JXA script. No downloads, no power changes.
+// On macOS, "node assemble.mjs --app" asks osacompile to make a development applet.
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import vm from 'node:vm';
+process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+const read=path=>fs.readFileSync(path,'utf8');
+const wantApp=process.argv.includes('--app');
+const panel=read('panel.html').replace('/*INLINE_CONTROLLER*/',()=>read('panel.js'));
+const helper=read('helper.sh');
+const bundle=[
+  'var COMPILED_APPLET = '+wantApp+';',
+  'var PANEL_DOCUMENT = '+JSON.stringify(panel)+';',
+  'var HELPER_SOURCE = '+JSON.stringify(helper)+';',
+  read('engine.js'),read('mac.js')
+].join('\n');
+if(panel.includes('/*INLINE_CONTROLLER*/') || !panel.includes('window.applyNative'))throw Error('Missing panel controller');
+new vm.Script(bundle);
+fs.mkdirSync('build',{recursive:true});
+fs.writeFileSync('build/StayAwake.js',bundle);
+console.log('Assembled build/StayAwake.js');
+if(wantApp){
+  if(process.platform!=='darwin')throw Error('Compiling the app requires macOS.');
+  const out='build/Stay Awake.app';
+  if(fs.existsSync(out))throw Error('Move the previous development app out of build first.');
+  const run=(exe,...args)=>execFileSync(exe,args,{stdio:'inherit'});
+  run('/usr/bin/osacompile','-l','JavaScript','-s','-o',out,'build/StayAwake.js');
+  const plist=out+'/Contents/Info.plist';
+  const resources=out+'/Contents/Resources';
+  const iconset='build/StayAwake.iconset';
+  fs.mkdirSync(iconset,{recursive:true});
+  for(const size of [16,32,128,256,512]){
+    for(const scale of [1,2]){
+      const file=iconset+'/icon_'+size+'x'+size+(scale===2?'@2x':'')+'.png';
+      execFileSync('/usr/bin/sips',['-z',String(size*scale),String(size*scale),'assets/icon.png','--out',file]);
+    }
+  }
+  run('/usr/bin/iconutil','-c','icns',iconset,'-o',resources+'/StayAwake.icns');
+  for(const file of ['Assets.car','applet.icns'])fs.rmSync(resources+'/'+file,{force:true});
+  const info=JSON.parse(execFileSync('/usr/bin/plutil',['-convert','json','-o','-',plist]));
+  for(const key of Object.keys(info)){
+    if(key.endsWith('UsageDescription')||key==='CFBundleIconName'||key==='LSMinimumSystemVersionByArchitecture')
+      run('/usr/bin/plutil','-remove',key,plist);
+  }
+  for (const [key,type,value] of [
+    ['CFBundleIconFile','string','StayAwake.icns'],
+    ['CFBundleShortVersionString','string','0.9.0'],
+    ['CFBundleVersion','string','1'],
+    ['LSMinimumSystemVersion','string','13.0'],
+    ['LSMultipleInstancesProhibited','bool','true'],
+    ['NSSystemAdministrationUsageDescription','string','Only closed-lid timers need approval to change sleep temporarily.'],
+    ['LSUIElement','bool','true'],['CFBundleIdentifier','string','app.stayawake.localtimer'],['CFBundleDisplayName','string','Stay Awake']]) {
+    const cmd='Set :'+key+' '+value;
+    try {execFileSync('/usr/libexec/PlistBuddy',['-c',cmd,plist],{stdio:'pipe'});}
+    catch {run('/usr/libexec/PlistBuddy','-c','Add :'+key+' '+type+' '+value,plist);}
+  }
+  run('/usr/bin/plutil','-lint',plist);
+  const identity=process.env.STAYAWAKE_SIGN_IDENTITY;
+  run('/usr/bin/codesign','--force','--options','runtime',...(identity?['--timestamp']:[]),'--sign',identity||'-',out);
+  run('/usr/bin/codesign','--verify','--strict',out);
+  if(!identity)console.log('Local development app built. This is an ad hoc signature, not Developer ID or notarization.');
+}

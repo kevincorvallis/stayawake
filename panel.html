@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">
+<title>Stay Awake</title>
+<style>
+:root{color-scheme:light dark;--paper:#fbfaf6;--ink:#182e29;--muted:#5d6c65;--line:#e1e4db;--pale:#ecefe8;--strong:#125646;--on:#fff;--accent:#f3af3d;--shadow:#26382b13}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font:13px -apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-user-select:none;user-select:none;cursor:default}
+:lang(ko){word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform .1s ease,filter .15s ease}
+button:hover:not(:disabled){filter:brightness(.95)}
+button:active:not(:disabled){transform:scale(.975)}
+button:focus-visible,input:focus-visible{outline:3px solid #3395d0;outline-offset:2px}
+button:disabled{opacity:.46;cursor:default}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.ico{height:17px;width:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row,header,footer,.brand,.langs,.note,.action,.inline,.primary,.mode,.presets,.small{display:flex;align-items:center}
+main{width:364px;height:484px;margin:auto;display:flex;flex-direction:column;position:relative}
+header{height:56px;justify-content:space-between;padding:0 18px}
+.brand{gap:8px;font-weight:680;font-size:16px;letter-spacing:-.55px}
+:lang(ko) .brand{letter-spacing:-.45px}
+.langs{font-size:11px;font-weight:600;border-radius:8px;padding:3px;background:var(--pale);gap:1px}
+.langs button{height:21px;min-width:33px;color:var(--muted);border-radius:6px;padding:0 8px}
+.langs button[aria-pressed=true]{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px #192a2219,0 0 0 1px #192a2207}
+.scene{margin:0 16px;height:187px;position:relative;overflow:hidden;border-radius:19px;isolation:isolate;background:#e5f1df;color:#163d34;flex:none}
+.scene:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #132d2612}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#phase{display:flex;justify-content:center;gap:6px;align-items:center;position:absolute;left:0;right:0;top:18px;font-size:12px;font-weight:570}
+#phase:before{content:"";border-radius:50%;height:7px;width:7px;background:currentColor;opacity:.56}
+.active #phase:before{background:#1f8861;box-shadow:0 0 0 4px #38ac761f;opacity:1}
+.issue #phase:before{background:#c25621;opacity:1}
+.clockline{position:absolute;left:16px;right:16px;top:37px;display:flex;align-items:center;justify-content:space-between;height:60px}
+.step{height:32px;width:32px;display:grid;place-items:center;border:1px solid #3457471b;background:#ffffff91;color:#143b33;border-radius:50%;box-shadow:0 1px 2px #423f2510;flex-shrink:0}
+#time{display:flex;align-items:center;justify-content:center;color:inherit;min-width:168px;height:60px;border-radius:13px;line-height:1;font-variant-numeric:tabular-nums;font-size:44px;font-weight:600;letter-spacing:-1.6px}
+#time:disabled{opacity:1}
+#detail{position:absolute;top:97px;left:0;right:0;text-align:center;font-size:12px;opacity:.87;display:flex;align-items:center;justify-content:center;gap:5px}
+#detail .ico{width:12px;height:12px}
+.active #sunGroup{transform:translateY(-5px)}
+#sunGroup{transition:transform .6s ease}
+#tryTest{display:grid;place-items:center;min-width:51px;padding:0 10px;height:30px;font-weight:590;border-radius:9px;background:var(--pale);color:var(--strong);font-size:12px}
+#testLid{gap:8px}
+#testLid small{font-size:11.5px}
+@media(prefers-reduced-motion:no-preference){
+.active #phase:before{animation:breathe 3s ease-in-out infinite}
+.sheet{animation:appear .18s cubic-bezier(.15,.85,.56,1)}
+.active #ripple{animation:glow 4s ease-in-out infinite}
+.active #clouds{animation:drift 32s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 6px #55c28230}}
+@keyframes appear{from{transform:translateY(4px) scale(.985)}}
+@keyframes glow{50%{opacity:.52;transform:translateX(2px)}}
+@keyframes drift{50%{transform:translateX(6px)}}
+}
+.presets{height:56px;margin:0 16px;gap:7px}
+.presets button{font-size:13px;font-weight:550;border-radius:10px;flex:1;height:33px;background:var(--pale);white-space:nowrap}
+.presets button[aria-pressed=true]{color:var(--strong);background:#e0eee4;box-shadow:inset 0 0 0 1.5px var(--strong)}
+#running{height:56px;margin:0 17px;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+#display{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:9px;padding:0 11px;height:32px;font-weight:570;font-size:12px;color:var(--strong);background:var(--pale)}
+#display .ico{width:15px;height:15px}
+#runInfo{white-space:nowrap;font-variant-numeric:tabular-nums}
+#running .meter{height:5px;flex:1;background:var(--line);border-radius:10px;overflow:hidden}
+#progress{background:var(--strong);width:100%;height:100%;border-radius:10px}
+.mode{margin:0 18px;gap:11px;min-height:72px;border-top:1px solid var(--line);text-align:left}
+.mode .ico{width:23px;height:23px;stroke-width:1.65}
+.mode>span{font-size:13.5px;font-weight:620;letter-spacing:-.13px;flex:1}
+.mode small{display:block;font-size:11.7px;line-height:16px;font-weight:400;margin-top:3px;color:var(--muted);letter-spacing:0}
+.mode:disabled{opacity:1}
+.informational .switch{display:none}
+.informational{cursor:default}
+#display{font-size:12.5px}
+#running{gap:8px}
+#runInfo{font-size:11.5px}
+#time:focus-visible,#detail:focus-visible{outline-offset:-2px}
+.switch{display:block;position:relative;width:35px;height:21px;border-radius:20px;background:#abb4ae;}
+.switch:after{content:"";display:block;position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #00180b48;transition:transform .18s}
+.mode[aria-checked=true] .switch{background:#228057}
+.mode[aria-checked=true] .switch:after{transform:translateX(14px)}
+.action{margin:6px 16px 0;gap:8px;height:45px}
+.primary,.secondary{height:43px;border-radius:12px;font-weight:610;font-size:14px;justify-content:center;gap:7px}
+.primary{background:var(--strong);color:var(--on);box-shadow:0 2px 4px var(--shadow);flex:1}
+.secondary{background:var(--pale);padding:0 16px;display:flex;align-items:center;white-space:nowrap}
+.primary:hover:not(:disabled){filter:brightness(1.1)}
+.primary .ico{width:16px;height:16px;fill:currentColor;stroke:currentColor}
+footer{justify-content:space-between;padding:0 19px;flex:1;color:var(--muted);font-size:11.5px}
+.small,.inline{gap:5px}
+footer .ico{width:15px;height:15px}
+#quit{min-height:25px;padding:0 2px;color:inherit;font-size:12px;border-radius:5px}
+#quit:hover{color:var(--ink);background:var(--pale)}
+.shade{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(10,30,25,.33);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:var(--paper);padding:20px;border-radius:18px;box-shadow:0 10px 45px #001e1840;width:310px}
+h2{font-size:16px;line-height:1.3;margin:0 0 8px;letter-spacing:-.3px}
+p{margin:0 0 14px;font-size:13px;line-height:1.52;color:var(--muted);white-space:pre-line}
+.sheet .row{gap:9px}
+.sheet button{font-size:13px;height:36px;border-radius:9px}
+label{flex:1;font-weight:520;font-size:12px;color:var(--muted)}
+input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums;background:var(--pale);color:var(--ink)}
+#error{color:#b45034}
+#preview{display:none}
+@media(prefers-color-scheme:dark){
+:root{--paper:#1e2725;--ink:#f0f5f1;--muted:#bac7c1;--line:#384541;--pale:#303d38;--strong:#96e0bb;--on:#123d2d;--shadow:#0002}
+.presets button[aria-pressed=true]{background:#285342}
+.scene{color:#fff9eb}
+.scene .skyday{opacity:0}
+.scene .daycloud{opacity:.19}
+#bird{stroke:#b9d6c6}#sunGroup circle:nth-child(1){opacity:.06}#sunGroup circle:nth-child(2){opacity:.11}
+#phase:before{background:#afebc6}
+.active #phase:before{background:#9bffbd}
+.issue #phase:before{background:#ffc184}
+.step{background:#1d393da8;color:white;border-color:#ffffff40}
+.switch{background:#6f7b76}
+#error{color:#ffae87}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="laptop" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="2"/><path d="M1.8 19.5h20.4M10 14h4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 5.6Q6 2.9 8.5 4.3L20 11Q21.6 12 20 13L8.5 19.7Q6 21.1 6 18.4Z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9m-6-5a9 9 0 1 0 12 0"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8.5 11.5 2.5 2.6 4.5-5"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1Z M14 6l4 4"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg width="25" height="25" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#155847"/><circle cx="16" cy="16" r="7" fill="#ffd78c"/><path d="M3 21q5-5 13-2t13-3v5q-8 6-16 3T3 25" fill="#87caa3"/><path d="M7 12 5 11M10 8 9 6M16 6V4m6 4 1-2m2 6 2-1" stroke="#ffe6a3" stroke-width="1.6" stroke-linecap="round"/></svg><span id="brand">Stay Awake</span></div>
+<div class="langs" role="group" id="langs" aria-label="Language"><button id="en" lang="en">EN</button><button id="ko" lang="ko">한국어</button></div>
+</header>
+<div class="scene">
+<svg viewBox="0 0 332 187" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dbede4"/><stop offset=".47" stop-color="#f9f3d7"/><stop offset=".82" stop-color="#ffda99"/><stop offset="1" stop-color="#ffc789"/></linearGradient>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#12383e"/><stop offset=".47" stop-color="#285753"/><stop offset=".86" stop-color="#c48453"/><stop offset="1" stop-color="#eeb476"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#f7cd87"/><stop offset=".22" stop-color="#8db6a3"/><stop offset="1" stop-color="#345f5b"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffbe4c"/><stop offset="1" stop-color="#fa8b4e"/></linearGradient>
+<path id="pine" d="M0 0l-3 7h1.4L-5 12h2L-7 18h3L-9 25h8v2h2v-2h8l-5-7h3l-4-6h2L2 7h1Z"/>
+<path id="bird" d="M0 0q4-1 7 3 2-5 7-5" fill="none" stroke="#406457" stroke-linecap="round" stroke-width="1.4"/>
+</defs>
+<rect width="332" height="187" fill="url(#dusk)"/><rect class="skyday" width="332" height="187" fill="url(#sky)"/>
+<g id="clouds" class="daycloud" opacity=".62" fill="#fffef1"><path d="M0 33h61c-5-4-8-4-13-4Q38 16 25 26 14 22 9 30H0Z"/><path d="M273 20h59V9q-8-2-16 3c-8-4-15-1-17 3q-10-1-14 4Z"/><path d="M215 117h77q-9-6-22-5-8-6-20-2-19-3-25 5Z"/><path d="M0 109h58q-6-4-15-4-13-12-28-3l-15-2Z"/></g>
+<g id="sunGroup"><circle cx="166" cy="146" r="43" fill="#ffcc70" opacity=".14"/><circle cx="166" cy="146" r="31" fill="#ffbe5d" opacity=".18"/><circle cx="166" cy="146" r="21" fill="url(#orange)"/></g>
+<path d="M0 119l28-6 28 13 17-5 29 12 27 5 15 7 19 4 12-6 23 3 49-18 18 4 25-12 8 4 34-10v73H0Z" fill="#9eae8a"/>
+<path d="M0 119l34 12 21-1 25 9 28-1 42 14 33-1 25-8 13 3 22-8 25 1 26-15 38 8v55H0Z" fill="#6e9477"/>
+<path d="M0 129q25-3 48 11l26-1 68 16h50l23-6 27-3 58-18 32 3v56H0Z" fill="#457969"/>
+<path d="M73 154h202v33H73Z" fill="url(#lake)"/>
+<path id="ripple" d="M141 154h52m-40 3h25m-14 3h22m-34 2h18m-9 4h18m-39 4h14m14 4h17m-43 4h19m3 5h12" stroke="#ffda8f" stroke-width="1.35" opacity=".84" stroke-linecap="round"/>
+<path d="M0 130q24 2 43 10l28 3 28 9 33 5-48 2 24 4 10 9L0 182ZM332 127l-43 9-24 10-17 2-45 9 34 3-9 2 42 13 62 3Z" fill="#295f51"/>
+<g fill="#17493e"><path d="M0 149q23-3 50 9l22 2 51 13 15 14H0ZM332 141l-41 12-16 8-27 4-27 5-42 17h153Z"/>
+<use href="#pine" transform="translate(9 106) scale(1.92)"/><use href="#pine" transform="translate(30 128) scale(1.25)"/><use href="#pine" transform="translate(46 120) scale(1.6)"/><use href="#pine" transform="translate(62 143) scale(.88)"/><use href="#pine" transform="translate(74 140) scale(1)"/><use href="#pine" transform="translate(285 137) scale(.84)"/><use href="#pine" transform="translate(307 117) scale(1.4)"/><use href="#pine" transform="translate(326 109) scale(1.75)"/></g>
+<g fill="#0f382f"><path d="M0 162l56 9 28 5 34 11H0Zm332-9-45 13-9 2-25 4-39 15h118Z"/><use href="#pine" transform="translate(19 126) scale(2)"/><use href="#pine" transform="translate(50 142) scale(1.4)"/><use href="#pine" transform="translate(89 153) scale(1.17)"/><use href="#pine" transform="translate(267 149) scale(1.08)"/><use href="#pine" transform="translate(292 127) scale(1.7)"/><use href="#pine" transform="translate(324 117) scale(2.28)"/></g>
+<use href="#bird" transform="translate(51 104) scale(.9)"/><use href="#bird" transform="translate(69 97) scale(.6)"/><use href="#bird" transform="translate(76 111) scale(.72)"/>
+</svg>
+<div id="phase" role="status"></div>
+<div class="clockline"><button class="step" id="minus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="time" dir="ltr">02:00:00</button><button class="step" id="plus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<button id="detail"><svg aria-hidden="true" class="ico" id="pen"><use href="#edit"/></svg><span id="caption"></span></button>
+</div>
+<div id="presets" class="presets"><button data-min="30"></button><button data-min="60"></button><button data-min="120"></button><button data-min="240"></button></div>
+<div id="running" hidden><button id="display"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button><div class="meter"><div id="progress"></div></div><span id="runInfo"></span></div>
+<button class="mode" id="lid" role="switch"><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="lidTitle"></strong><small id="lidHelp"></small></span><i class="switch"></i></button>
+<button class="mode" id="testLid" hidden><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="probeTitle"></strong><small id="probeHelp" aria-live="polite"></small></span><b id="tryTest"></b></button>
+<div class="action"><button class="primary" id="main"><svg aria-hidden="true" class="ico"><use id="mainIcon" href="#play"/></svg><span id="actionText"></span></button><button class="secondary" id="extend" hidden></button></div>
+<footer><span class="small"><svg aria-hidden="true" class="ico"><use href="#shield"/></svg><span id="battery"></span></span><button id="quit" class="inline"><svg aria-hidden="true" class="ico"><use href="#power"/></svg><span></span></button></footer>
+<div class="shade" id="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+<h2 id="dialogTitle"></h2><p id="message"></p><div class="row" id="inputs"><label><span></span><input type="number" id="hh" min="0" max="24" step="1"></label><label><span></span><input type="number" id="mm" min="0" max="59" step="1"></label></div><p id="error" role="alert" hidden></p><div class="row"><button id="cancel" class="secondary"></button><button id="confirm" class="primary"></button></div></div></div>
+</main>
+<script>
+/*INLINE_CONTROLLER*/
+</script>
+</body></html>

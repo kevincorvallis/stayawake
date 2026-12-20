@@ -1,0 +1,187 @@
+// In-page assertions with an isolated WKScriptMessageHandler spy. No macOS I/O.
+(async function(){
+  const mode=getComputedStyle(document.body).backgroundColor.match(/\d+/)[0]<100?'dark':'light';
+  const report={checks:0,errors:[],messages:0};
+  function expect(value,label){
+    report.checks++;
+    if(!value&&!report.errors.includes(label)&&report.errors.length<12)report.errors.push(label);
+  }
+  const log=window.__log;
+  const id=name=>document.getElementById(name);
+  const click=name=>id(name).click();
+  const text=name=>id(name).textContent.trim();
+  const next=(a,name)=>{const n=log.length;click(name);expect(log.length===n+1&&log[n].a===a,name+' must send '+a);};
+  const key=(name,k,shiftKey=false)=>id(name).dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,shiftKey,cancelable:true}));
+  const silent=(name)=>{const n=log.length;click(name);expect(log.length===n,name+' must not send a command');};
+  const modeReady=(lang,closed=false)=>window.applyNative({lang,closed,code:'READY',authorized:false,total:7200,end:0,mins:120});
+  const active=(closed=false,seconds=3600,total=7200)=>window.applyNative({code:'ACTIVE',closed,end:Math.floor(Date.now()/1000)+seconds,total,authorized:closed});
+  const checkBox=(node,scope,name)=>{
+    const r=node.getBoundingClientRect();
+    if(r.width===0||r.height===0||getComputedStyle(node).visibility==='hidden')return;
+    const label=node.id||node.className||node.tagName;
+    expect(r.left>=scope.left-1&&r.right<=scope.right+1&&r.top>=scope.top-1&&r.bottom<=scope.bottom+1,name+' outside '+label);
+    if(node.tagName!=='INPUT'&&node.clientWidth>0)expect(node.scrollWidth<=node.clientWidth+2&&node.scrollHeight<=node.clientHeight+2,name+' clips '+label);
+  };
+  function layout(name){
+    const scope={top:0,left:0,right:innerWidth,bottom:innerHeight};
+    const root=id('overlay').hidden?document.querySelector('main'):document.querySelector('.sheet');
+    checkBox(root,scope,name);
+    const r=root.getBoundingClientRect();
+    for(const el of root.querySelectorAll('button,input,label,h2,p,header,footer,#phase,#runInfo,#battery,#lidHelp,#lidTitle,#brand,#caption,#probeHelp,#probeTitle,#tryTest'))checkBox(el,r,name);
+    for(const el of root.querySelectorAll('button')){
+      if(!el.offsetWidth||getComputedStyle(el).visibility==='hidden') continue;
+      expect(el.textContent.trim()||el.getAttribute('aria-label'),name+' empty label '+el.id);
+      if(!el.disabled){
+        const b=el.getBoundingClientRect();
+        const top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+        expect(top&&top.closest('button')===el,name+' occluded '+el.id);
+      }
+    }
+  }
+  try{
+    await document.fonts.ready;
+    expect(log.length===1&&log[0].a==='init','bridge initializes once');
+    expect(innerWidth===364&&innerHeight===484,'viewport '+innerWidth+'x'+innerHeight);
+    expect(text('time')==='02:00:00','two hour default');
+    for(const lang of ['ko','en']){
+      const ko=lang==='ko',local=message=>ko?/[가-힣]/.test(message):!!message&&!/[가-힣]/.test(message);
+      next('prefs',lang);
+      expect(document.documentElement.lang===lang&&log.at(-1).lang===lang,'language '+lang);
+      modeReady(lang);
+      expect(id(lang).getAttribute('aria-pressed')==='true','locale selection '+lang);
+      for(const e of ['brand','lidHelp','lidTitle','main','quit','battery','caption','phase'])expect(local(text(e)),lang+' locale '+e);
+      layout(lang+' ready');
+      for(const m of [30,60,120,240]){
+        const b=document.querySelector('[data-min="'+m+'"]');b.click();
+        expect(log.at(-1).mins===m&&b.getAttribute('aria-pressed')==='true','preset '+m);
+        expect(document.querySelectorAll('#presets [aria-pressed=true]').length===1,'exclusive preset');
+      }
+      next('prefs','plus');expect(log.at(-1).mins===255,'+15');
+      next('prefs','minus');expect(log.at(-1).mins===240,'-15');
+      id('time').focus();silent('time');
+      expect(document.activeElement===id('hh')&&!id('overlay').hidden,'custom dialog initial focus');
+      key('hh','Tab',true);expect(document.activeElement===id('confirm'),'wrap backward');
+      key('confirm','Tab');expect(document.activeElement===id('hh'),'wrap forward');
+      key('hh','Escape');expect(id('overlay').hidden&&document.activeElement===id('time'),'escape and restore focus');
+      silent('detail');
+      for(const [h,m] of [[0,0],[-1,42],[25,0],[24,1],[1,60],[1,-1],[1.5,0],[0,1.5],['',22],[1,'']]){
+        id('hh').value=h;id('mm').value=m;silent('confirm');
+        expect(!id('error').hidden&&local(text('error'))&&!id('overlay').hidden,'reject '+h+'/'+m);
+      }
+      layout(lang+' validation');
+      id('hh').value=24;id('mm').value=0;next('prefs','confirm');
+      expect(text('time')==='24:00:00'&&id('plus').disabled,'maximum');silent('plus');
+      click('time');id('hh').value=0;id('mm').value=1;key('mm','Enter');
+      expect(log.at(-1).mins===1&&id('minus').disabled&&id('overlay').hidden,'minimum via Enter');silent('minus');
+      modeReady(lang);
+      next('start','main');
+      active();layout(lang+' active');
+      expect(local(text('display'))&&local(text('extend'))&&local(text('runInfo')),'active text '+lang);
+      expect(id('presets').hidden&&!id('running').hidden,'active controls');
+      expect(Math.abs(parseFloat(id('progress').style.width)-50)<0.1,'elapsed');
+      for(const k of ['time','minus','plus','detail','lid']){expect(id(k).disabled,'disabled '+k);silent(k);}
+      next('display','display');next('extend','extend');
+      active(false,86400,86400);expect(id('extend').disabled,'disable over limit');silent('extend');layout(lang+' 24h');
+      silent('quit');expect(!id('overlay').hidden&&local(text('dialogTitle')),'quit prompt');layout(lang+' quit');
+      silent('cancel');expect(id('overlay').hidden,'cancel quit');
+      silent('quit');next('quit','confirm');
+      next('stop','main');modeReady(lang);next('quit','quit');
+      next('prefs','lid');expect(log.at(-1).closed&&id('lid').getAttribute('aria-checked')==='true','closed preference');
+      silent('main');expect(local(text('message'))&&!id('overlay').hidden,'authorization sheet');layout(lang+' prompt');
+      silent('cancel');expect(id('overlay').hidden,'cancel auth');
+      silent('main');next('start','confirm');
+      for(const code of ['AUTH','STARTING','STOPPING','ADDING']){
+        window.applyNative({code});layout(lang+' '+code);
+        expect(id('main').disabled&&id('lid').disabled,'busy '+code);silent('main');
+      }
+      active(true);layout(lang+' closed');
+      expect(!id('testLid').hidden&&id('lid').hidden,'closed test available');
+      for(const probe of ['idle','waiting','pass','gap','unknown']){
+        window.applyNative({probe});
+        layout(lang+' probe '+probe);
+        expect(local(text('probeTitle'))&&local(text('probeHelp'))&&local(text('tryTest')),lang+' probe '+probe);
+        next('test','testLid');
+      }
+      silent('quit');
+      window.applyNative({code:'FINISHED'});
+      expect(id('overlay').hidden,'dismiss stale exit after expiry');
+      active(true);
+      next('stop','main');window.applyNative({code:'STOPPED',closed:true,authorized:true});
+      next('start','main');expect(id('overlay').hidden,'reuse approval');
+      window.applyNative({code:'FINISHED'});layout(lang+' finished');
+      for(const code of ['LOW','BUSY','LOCKED','DENIED','ERROR','LOST','RESTORE','NOHELPER']){
+        window.applyNative({code});
+        expect(!id('overlay').hidden&&local(text('dialogTitle'))&&local(text('message'))&&local(text('confirm')),lang+' '+code+' message');
+        expect(id('cancel').hidden===(code!=='RESTORE'||!state.authorized),'dismiss '+code);
+        layout(lang+' '+code);if(code==='RESTORE'&&state.authorized)next('retry','confirm');else silent('confirm');expect(id('overlay').hidden,'dismiss '+code);
+      }
+      modeReady(lang);
+      for (const i of [1,2]){
+        next('start','main'); window.applyNative({code:'LOW'});
+        expect(!id('overlay').hidden&&local(text('message')),lang+' low battery attempt '+i);
+        if(!id('overlay').hidden)silent('confirm');
+      }
+      modeReady(lang);
+    }
+    // Loop actions through the real timer engine with a mock device.
+    const oldNow=Date.now;
+    let clock=Math.floor(oldNow()/1000),low=false,displayOff=0,approvals=0;
+    const records=[],helper={running:true,line:''};
+    const io={
+      now:()=>clock,
+      checkBattery:()=>low?'LOW':'OK',
+      save:()=>{},
+      inhibit:()=>({running:true}),
+      release:p=>{p.running=false;},
+      running:p=>p.running,
+      sleepDisplay:()=>{displayOff++;},
+      authorize:()=>{approvals++;return helper;},
+      send:(p,line)=>{records.push(line.trim());return true;},
+      read:p=>p.line,
+      readLid:()=>true,
+      endHelper:p=>{p.running=false;},
+      result:()=>null,
+      quit:()=>{}
+    };
+    const engine=new StayAwakeEngine(io,{});
+    Date.now=()=>clock*1000;
+    function flush(t=0,reply=null){
+      clock+=t;
+      if(reply!==null)helper.line=reply;
+      window.applyNative({...engine.tick()});
+    }
+    window.webkit.messageHandlers.stayawake.postMessage=body=>{
+      const m=JSON.parse(body);
+      log.push(m);
+      window.applyNative({...engine.accept(m)});
+    };
+    flush();
+    next('start','main');flush(5);
+    expect(text('time')==='01:59:55','live countdown');
+    next('prefs','ko');expect(text('time')==='01:59:55','language keeps active timer');
+    next('extend','extend');expect(text('time')==='02:14:55','extension shown');
+    next('display','display');expect(displayOff===1&&approvals===0,'no admin prompt for open mode');
+    low=true;flush(10);
+    expect(!id('overlay').hidden&&engine.state.code==='LOW','automatic battery cutoff');
+    silent('confirm');low=false;
+    next('prefs','lid');silent('main');next('start','confirm');
+    expect(approvals===1&&engine.state.code==='AUTH','wait for approval');
+    flush(1,'0 READY 0');expect(records.at(-1)==='1 START 7200','start after approval');
+    flush(1,'1 ACTIVE '+(clock+7201));
+    expect(!id('testLid').hidden,'closed lid test enabled after positive acknowledgment');
+    next('test','testLid');flush(2);next('test','testLid');
+    expect(engine.state.probe==='idle','cancel probe');
+    next('test','testLid');flush(6);
+    expect(engine.state.probe==='gap','detect sampling gap');
+    next('test','testLid');for(let i=0;i<7;i++)flush(2);
+    expect(engine.state.probe==='pass','continuous closed lid samples');
+    next('stop','main');expect(records.at(-1)==='2 STOP 0','stop submitted');
+    flush(1,'2 STOPPED 0');next('start','main');
+    expect(records.at(-1)==='3 START 7200'&&approvals===1,'reuse live helper');
+    flush(1,'3 ACTIVE '+(clock+7201));
+    silent('quit');next('quit','confirm');expect(records.at(-1)==='4 QUIT 0','active quit');
+    Date.now=oldNow;
+  }catch(e){report.errors.push(String(e)+' at '+e.line);}
+  report.messages=log.length;
+  document.title='QA-'+mode+' '+JSON.stringify(report);
+})();
