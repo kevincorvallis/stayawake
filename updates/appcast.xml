@@ -5,15 +5,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <title>Stay Awake</title>
         <sparkle:bundleIdentifier>app.stayawake.localtimer</sparkle:bundleIdentifier>
         <item>
-            <title>0.9.3</title>
-            <pubDate>Sun, 20 Dec 2026 15:22:14 +0900</pubDate>
-            <sparkle:version>4</sparkle:version>
-            <sparkle:shortVersionString>0.9.3</sparkle:shortVersionString>
+            <title>0.9.5</title>
+            <pubDate>Sun, 20 Dec 2026 16:00:05 +0900</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>0.9.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/kevincorvallis/stayawake/releases/download/v0.9.3/Stay-Awake-0.9.3-macOS.zip" length="1806576" type="application/octet-stream" sparkle:edSignature="8R4eFCrlCYUPQexEAqsExqPXeleYB5eyCJFjgfsqiBe/rnAotOhdNI06MZMjrhGOZf8PQOnbdS6+zWJheionBQ=="></enclosure>
+            <enclosure url="https://github.com/kevincorvallis/stayawake/releases/download/v0.9.5/Stay-Awake-0.9.5-macOS.zip" length="2203899" type="application/octet-stream" sparkle:edSignature="X5OyMUzmByRJfTzcjcZpD2oXw7WarxJyKLFDDL8qK2bZjMp+RrDwDVD2+L1ZqSWcOYqDuyrmu7gClo5+LL09Cw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 8/5r0JrF5GnKdEK9MAyb/WSzdBKetVeZ18ehzJ/wN/AY5PQqmywJcP6zgnWwKNskomKVq+03+JKmFFzCXLKkBw==
+edSignature: gwkh4lWTdjs2UbAQTxxURgf/FQ2lwD3v5mvvQoAwUNo0eKFqucGhbVZ3jMCNXOnj1ieUWxm61Mb/Zt7crjzjDg==
 length: 1144
 -->
