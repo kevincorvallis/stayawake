@@ -48,8 +48,8 @@ if(wantApp){
   }
   for (const [key,type,value] of [
     ['CFBundleIconFile','string','StayAwake.icns'],
-    ['CFBundleShortVersionString','string','0.9.3'],
-    ['CFBundleVersion','string','4'],
+    ['CFBundleShortVersionString','string','0.9.4'],
+    ['CFBundleVersion','string','5'],
     ['LSMinimumSystemVersion','string','13.0'],
     ['LSMultipleInstancesProhibited','bool','true'],
     ['NSSystemAdministrationUsageDescription','string','Only closed-lid timers need approval to change sleep temporarily.'],

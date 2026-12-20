@@ -1,9 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stayawake;
-let state={lang:'en',mins:120,closed:false,code:'READY',end:0,total:7200,authorized:false,pct:null}, dialog='', returning;
+let state={lang:'en',mins:120,closed:false,screenOn:false,code:'READY',end:0,total:7200,authorized:false,pct:null}, dialog='', returning;
 const dict={
-  en:{forever:'No time limit',always:'Always',elapsed:'elapsed',startAlways:'Keep awake',stopAlways:'Stop',brand:'Stay Awake',title:'Stay Awake',langs:'Language',pick:'Custom duration',less:'Subtract 15 minutes',more:'Add 15 minutes',presets:['30 min','1 hour','2 hours','4 hours'],lid:'Keep awake with lid closed',off:'Your Mac stays awake with the screen off.',on:'macOS may ask for admin approval.',unlocked:'Admin approval is still active.',running:'Keep the lid open',onRun:'Your Mac keeps working with the display off.',retry:'Retry restoration',start:'Start timer',stop:'Stop timer',extend:'+15 min',screen:'Turn off display now',guard:'Stops at 10% battery',quit:'Quit',end:'Ends at ',remaining:'remaining',active:'Awake',ready:'Ready',done:'Timer finished',stopped:'Timer stopped',loading:'Starting…',approve:'Waiting for macOS…',stopping:'Stopping…',adding:'Extending…',notice:'Check settings',hh:'Hours',mm:'Minutes',hint:'Choose a duration from 1 minute to 24 hours.',badHours:'Enter a whole number from 0 to 24.',badMinutes:'Enter a whole number from 0 to 59.',tooLong:'At 24 hours, set minutes to 0.',zero:'Enter at least 1 minute.',openLid:'Use with lid open',tomorrow:'Ends tomorrow at ',cancel:'Cancel',save:'Set duration',ok:'Got it',exitTitle:'Stop the timer and quit?',exitMsg:'Stay Awake will release its sleep setting.',exit:'Stop and quit',about:'Keep working with the lid closed?',aboutText:'Your screen can still go dark and lock while your Mac works.\n\nThis experimental setting affects the whole Mac and may not work on every model. macOS may ask for approval. It lasts for 15 minutes after the timer ends.\n\nKeep your Mac on a hard, ventilated surface. Never run it inside a bag.',allow:'Continue',check:'Check closed-lid mode',probeTitles:{idle:'Closed-lid mode is on',waiting:'Close the lid for 20 seconds',pass:'Your Mac stayed awake'},probe:{idle:'Your screen can still go dark and lock.',waiting:'Reopen it and unlock your Mac to see the result.',pass:'The timer ran with the lid closed. A lock screen is normal.',gap:'A gap was detected. The Mac may have slept.',unknown:'Could not confirm. Keep the lid open.'},tryTest:'Test',retest:'Retry',issues:{
+  en:{forever:'No time limit',always:'Always',elapsed:'elapsed',startAlways:'Keep awake',stopAlways:'Stop',brand:'Stay Awake',title:'Stay Awake',langs:'Language',pick:'Custom duration',less:'Subtract 15 minutes',more:'Add 15 minutes',presets:['30 min','1 hour','2 hours','4 hours'],modes:'Sleep options',normal:'Standard',keepScreen:'Screen on',lid:'Lid closed',off:'Leave the lid open. The screen can turn off.',on:'Experimental. macOS may ask for approval.',unlocked:'Experimental. Admin approval is still active.',lit:'Keep the lid open. macOS can still lock the screen.',litNow:'Screen stays on',litHelp:'Idle display sleep is off. Lock settings still apply.',running:'Keep the lid open',onRun:'Your Mac keeps working with the display off.',retry:'Retry restoration',start:'Start timer',stop:'Stop timer',extend:'+15 min',screen:'Turn off display now',guard:'Stops at 10% battery',quit:'Quit',end:'Ends at ',remaining:'remaining',active:'Awake',ready:'Ready',done:'Timer finished',stopped:'Timer stopped',loading:'Starting…',approve:'Waiting for macOS…',stopping:'Stopping…',adding:'Extending…',notice:'Check settings',hh:'Hours',mm:'Minutes',hint:'Choose a duration from 1 minute to 24 hours.',badHours:'Enter a whole number from 0 to 24.',badMinutes:'Enter a whole number from 0 to 59.',tooLong:'At 24 hours, set minutes to 0.',zero:'Enter at least 1 minute.',openLid:'Use with lid open',tomorrow:'Ends tomorrow at ',cancel:'Cancel',save:'Set duration',ok:'Got it',exitTitle:'Stop the timer and quit?',exitMsg:'Stay Awake will release its sleep setting.',exit:'Stop and quit',about:'Keep working with the lid closed?',aboutText:'Your screen can still go dark and lock while your Mac works.\n\nThis experimental setting affects the whole Mac and may not work on every model. macOS may ask for approval. It lasts for 15 minutes after the timer ends.\n\nKeep your Mac on a hard, ventilated surface. Never run it inside a bag.',allow:'Continue',check:'Check closed-lid mode',probeTitles:{idle:'Closed-lid mode is on',waiting:'Close the lid for 20 seconds',pass:'Your Mac stayed awake'},probe:{idle:'Your screen can still go dark and lock.',waiting:'Reopen it and unlock your Mac to see the result.',pass:'The timer ran with the lid closed. A lock screen is normal.',gap:'A gap was detected. The Mac may have slept.',unknown:'Could not confirm. Keep the lid open.'},tryTest:'Test',retest:'Retry',issues:{
     LOW:['Battery is low','Connect power before starting another timer. Stay Awake stops at 10% while on battery.'],
     LOCKED:['Another session has the lock','Quit any other copy of Stay Awake. If this persists, restart your Mac. You can still use the lid-open timer.'],
     BUSY:['Sleep already disabled','Another timer or setting already keeps this Mac awake. Leave it as is and use Stay Awake with the lid open.'],
@@ -13,7 +13,7 @@ const dict={
     RESTORE:['Check sleep settings','Normal sleep could not be confirmed. If no other tool is keeping your Mac awake, run this in Terminal.\n\nsudo pmset -a disablesleep 0'],
     NOHELPER:['Timer connection lost','Check that sleep is allowed again with pmset -g in Terminal. If SleepDisabled is 1 and no other timer is running, use sudo pmset -a disablesleep 0.']
   }},
-  ko:{forever:'시간 제한 없음',always:'계속',elapsed:'경과',startAlways:'계속 깨어 있기',stopAlways:'중지',brand:'잠자기 방지',title:'잠자기 방지',langs:'언어',pick:'직접 설정',less:'15분 줄이기',more:'15분 늘리기',presets:['30분','1시간','2시간','4시간'],lid:'덮개를 닫아도 잠자기 방지',off:'화면만 꺼도 Mac은 계속 작동해요.',on:'macOS에서 관리자 승인을 요청할 수 있어요.',unlocked:'관리자 승인이 아직 유효해요.',running:'덮개를 열어 두세요',onRun:'화면을 꺼도 Mac은 계속 작동해요.',retry:'다시 복원하기',start:'타이머 시작',stop:'타이머 중지',extend:'15분 추가',screen:'지금 화면 끄기',guard:'배터리 10%에서 자동 중지',quit:'종료',end:'종료 예정 ',remaining:'남음',active:'잠자기 방지 중',ready:'준비됨',done:'타이머 완료',stopped:'타이머 중지됨',loading:'시작 중…',approve:'관리자 승인 대기 중…',stopping:'중지 중…',adding:'시간 추가 중…',notice:'설정 확인 필요',hh:'시간',mm:'분',hint:'1분부터 24시간까지 설정할 수 있어요.',badHours:'시간은 0부터 24까지 정수로 입력하세요.',badMinutes:'분은 0부터 59까지 정수로 입력하세요.',tooLong:'24시간을 선택하면 분은 0으로 설정하세요.',zero:'1분 이상 입력하세요.',openLid:'덮개를 열고 사용',tomorrow:'내일 종료 예정 ',cancel:'취소',save:'시간 설정',ok:'확인',exitTitle:'타이머를 중지하고 종료할까요?',exitMsg:'잠자기 설정을 원래대로 되돌립니다.',exit:'중지 후 종료',about:'덮개를 닫아도 계속 실행할까요?',aboutText:'화면이 꺼지거나 잠겨도 Mac은 계속 작동해요.\n\n이 실험 기능은 Mac 전체의 잠자기 설정을 바꿔요. 기종에 따라 작동하지 않을 수 있어요. 관리자 승인은 타이머가 끝난 뒤 15분간 유효해요.\n\n통풍이 잘되는 단단한 바닥에 Mac을 두세요. 가방 안에서는 실행하지 마세요.',allow:'계속',check:'덮개 닫기 테스트',probeTitles:{idle:'덮개를 닫아도 잠자기 방지 중',waiting:'덮개를 20초 동안 닫아 주세요',pass:'Mac이 잠들지 않았어요'},probe:{idle:'화면은 평소처럼 꺼지거나 잠길 수 있어요.',waiting:'덮개를 열고 잠금을 풀면 결과를 볼 수 있어요.',pass:'덮개를 닫아도 타이머가 계속 작동했어요. 화면이 잠기는 건 정상이에요.',gap:'실행이 잠시 멈췄어요. 잠자기 상태였을 수 있어요.',unknown:'확인할 수 없어요. 덮개를 열어 두세요.'},tryTest:'테스트',retest:'재시도',issues:{
+  ko:{forever:'시간 제한 없음',always:'계속',elapsed:'경과',startAlways:'계속 깨어 있기',stopAlways:'중지',brand:'잠자기 방지',title:'잠자기 방지',langs:'언어',pick:'직접 설정',less:'15분 줄이기',more:'15분 늘리기',presets:['30분','1시간','2시간','4시간'],modes:'잠자기 설정',normal:'기본',keepScreen:'화면 켜기',lid:'덮개 닫기',off:'덮개를 열어 두세요. 화면은 꺼질 수 있어요.',on:'실험 기능이에요. 관리자 승인이 필요할 수 있어요.',unlocked:'실험 기능이에요. 관리자 승인이 아직 유효해요.',lit:'덮개를 열어 두세요. 화면이 잠길 수는 있어요.',litNow:'화면 켜짐 유지 중',litHelp:'화면 꺼짐만 막아요. 잠금 설정은 그대로예요.',running:'덮개를 열어 두세요',onRun:'화면을 꺼도 Mac은 계속 작동해요.',retry:'다시 복원하기',start:'타이머 시작',stop:'타이머 중지',extend:'15분 추가',screen:'지금 화면 끄기',guard:'배터리 10%에서 자동 중지',quit:'종료',end:'종료 예정 ',remaining:'남음',active:'잠자기 방지 중',ready:'준비됨',done:'타이머 완료',stopped:'타이머 중지됨',loading:'시작 중…',approve:'관리자 승인 대기 중…',stopping:'중지 중…',adding:'시간 추가 중…',notice:'설정 확인 필요',hh:'시간',mm:'분',hint:'1분부터 24시간까지 설정할 수 있어요.',badHours:'시간은 0부터 24까지 정수로 입력하세요.',badMinutes:'분은 0부터 59까지 정수로 입력하세요.',tooLong:'24시간을 선택하면 분은 0으로 설정하세요.',zero:'1분 이상 입력하세요.',openLid:'덮개를 열고 사용',tomorrow:'내일 종료 예정 ',cancel:'취소',save:'시간 설정',ok:'확인',exitTitle:'타이머를 중지하고 종료할까요?',exitMsg:'잠자기 설정을 원래대로 되돌립니다.',exit:'중지 후 종료',about:'덮개를 닫아도 계속 실행할까요?',aboutText:'화면이 꺼지거나 잠겨도 Mac은 계속 작동해요.\n\n이 실험 기능은 Mac 전체의 잠자기 설정을 바꿔요. 기종에 따라 작동하지 않을 수 있어요. 관리자 승인은 타이머가 끝난 뒤 15분간 유효해요.\n\n통풍이 잘되는 단단한 바닥에 Mac을 두세요. 가방 안에서는 실행하지 마세요.',allow:'계속',check:'덮개 닫기 테스트',probeTitles:{idle:'덮개를 닫아도 잠자기 방지 중',waiting:'덮개를 20초 동안 닫아 주세요',pass:'Mac이 잠들지 않았어요'},probe:{idle:'화면은 평소처럼 꺼지거나 잠길 수 있어요.',waiting:'덮개를 열고 잠금을 풀면 결과를 볼 수 있어요.',pass:'덮개를 닫아도 타이머가 계속 작동했어요. 화면이 잠기는 건 정상이에요.',gap:'실행이 잠시 멈췄어요. 잠자기 상태였을 수 있어요.',unknown:'확인할 수 없어요. 덮개를 열어 두세요.'},tryTest:'테스트',retest:'재시도',issues:{
     LOW:['배터리가 부족해요','배터리 잔량이 10%가 되면 타이머가 멈춰요. 전원을 연결한 후 다시 시작하세요.'],
     LOCKED:['다른 세션이 사용 중이에요','다른 잠자기 방지 앱을 종료해 주세요. 문제가 계속되면 Mac을 재시동하세요. 덮개를 열어 두면 타이머를 쓸 수 있어요.'],
     BUSY:['잠자기 방지가 이미 켜져 있어요','다른 타이머나 설정이 잠자기를 막고 있어요. 기존 설정을 유지하고 덮개를 연 채 사용할 수 있어요.'],
@@ -109,7 +109,7 @@ function send(a,extras={}){
 }
 function present(next){
   const previous=state; state=Object.assign({},state,next);
-  if(JSON.stringify(state.update)!==JSON.stringify(previous.update)||state.forever!==previous.forever || state.probe!==previous.probe || state.lang!==previous.lang || state.code!==previous.code || state.closed!==previous.closed || state.authorized!==previous.authorized || state.mins!==previous.mins || !document.documentElement.dataset.ready) render();
+  if(JSON.stringify(state.update)!==JSON.stringify(previous.update)||state.forever!==previous.forever || state.probe!==previous.probe || state.lang!==previous.lang || state.code!==previous.code || state.closed!==previous.closed || state.screenOn!==previous.screenOn || state.authorized!==previous.authorized || state.mins!==previous.mins || !document.documentElement.dataset.ready) render();
   if(next.welcome!==undefined)welcome(!!state.welcome&&state.code==='READY');
   if(tr().issues[state.code] && state.code!==previous.code) sheet('issue');
   if(dialog==='exit' && ['FINISHED','STOPPED'].includes(state.code)) dismiss();
@@ -200,7 +200,7 @@ function render(){
   $('custom').hidden=live||busy;
   $('readout').setAttribute('aria-hidden',String(!live&&!busy));
   $('detail').setAttribute('aria-hidden',String(!live&&!busy));
-  for(const k of ['custom','minus','plus','lid']) $(k).disabled=live||busy;
+  for(const k of ['custom','minus','plus','normal','keepScreen','lid']) $(k).disabled=live||busy;
   $('minus').disabled ||=state.mins<=1;
   $('plus').disabled ||=state.mins>=1440;
   $('minus').setAttribute('aria-label',t.less);
@@ -223,26 +223,26 @@ function render(){
   if(selected)presets.style.setProperty('--choice',String(Array.from(presets.children).indexOf(selected)));
   const testing=live&&state.closed;
   $('testLid').classList.toggle('passed',testing&&state.probe==='pass');
-  $('lid').hidden=testing;
+  $('modes').hidden=live;
+  $('modes').setAttribute('aria-label',t.modes);
+  $('openInfo').hidden=!live||state.closed;
   $('testLid').hidden=!testing;
   $('testLid').disabled=busy;
   $('probeTitle').textContent=t.probeTitles[state.probe||'idle']||t.check;
   $('testLid').querySelector('use').setAttribute('href',state.probe==='pass'?'#lidPassed':'#laptop');
   $('probeHelp').textContent=t.probe[state.probe||'idle'];
   $('tryTest').textContent=!state.probe||state.probe==='idle'?t.tryTest:state.probe==='waiting'?t.cancel:t.retest;
-  $('lidTitle').textContent=live?t.running:t.lid;
-  $('lid').classList.toggle('informational',live);
-  $('lid').setAttribute('role',live?'group':'switch');
-  if(live){
-    $('lid').removeAttribute('aria-labelledby');
-    $('lid').removeAttribute('aria-describedby');
-  }else{
-    $('lid').setAttribute('aria-labelledby','lidTitle');
-    $('lid').setAttribute('aria-describedby','lidHelp');
+  const selectedMode=state.closed?'lid':state.screenOn?'keepScreen':'normal';
+  for(const id of ['normal','keepScreen','lid']){
+    $(id).lastElementChild.textContent=t[id];
+    $(id).setAttribute('aria-pressed',String(id===selectedMode));
   }
-  $('lidHelp').textContent=!state.closed?(live?t.onRun:t.off):state.authorized?t.unlocked:t.on;
-  if(live)$('lid').removeAttribute('aria-checked');
-  else $('lid').setAttribute('aria-checked',String(state.closed));
+  $('lidHelp').textContent=state.closed?(state.authorized?t.unlocked:t.on):state.screenOn?t.lit:t.off;
+  $('openInfo').querySelector('strong').textContent=t.running;
+  $('openInfo').querySelector('small').textContent=state.screenOn?t.litHelp:wide.matches?updateCopy[state.lang].menu:t.onRun;
+  $('display').hidden=!!state.screenOn;
+  $('screenStatus').hidden=!state.screenOn;
+  $('screenStatus').lastElementChild.textContent=t.litNow;
   $('actionText').textContent=busy?captions[state.code]:state.forever?(live?t.stopAlways:t.startAlways):live?t.stop:t.start;
   $('mainIcon').setAttribute('href',live?'#stop':'#play');
   $('main').disabled=busy;
@@ -251,7 +251,6 @@ function render(){
   $('battery').textContent=t.guard;
   $('quit').lastElementChild.textContent=t.quit;
   const copy=updateCopy[state.lang];
-  if(live&&!state.closed&&wide.matches)$('lidHelp').textContent=copy.menu;
   $('display').title=copy.lock;
   updatesUI();
   tick();
@@ -259,7 +258,7 @@ function render(){
 function prefs(p){
   if(p.mins!==undefined)p.forever=false;
   present(p);
-  send('prefs',{lang:state.lang,mins:state.mins,closed:state.closed,forever:!!state.forever});
+  send('prefs',{lang:state.lang,mins:state.mins,closed:state.closed,screenOn:!!state.screenOn,forever:!!state.forever});
 }
 function canUseOpenLid(){
   return state.closed&&['BUSY','LOCKED','DENIED','LOST'].includes(state.code);
@@ -334,7 +333,9 @@ $('minus').onclick=()=>prefs({mins:Math.max(1,state.mins-15)});
 $('plus').onclick=()=>prefs({mins:Math.min(1440,state.mins+15)});
 $('custom').onclick=()=>{$('custom').focus();sheet('custom')};
 for(const btn of document.querySelectorAll('[data-min]'))btn.onclick=()=>prefs({mins:+btn.dataset.min});
-$('lid').onclick=()=>prefs({closed:!state.closed});
+$('normal').onclick=()=>prefs({closed:false,screenOn:false});
+$('keepScreen').onclick=()=>prefs({closed:false,screenOn:true});
+$('lid').onclick=()=>prefs({closed:true,screenOn:false});
 $('main').onclick=event=>{
   // A double-click on Start must not immediately stop the new timer.
   if(event.detail>1)return;

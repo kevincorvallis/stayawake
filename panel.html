@@ -85,9 +85,6 @@ header{height:56px;justify-content:space-between;padding:0 18px}
 .mode .ico{width:23px;height:23px;stroke-width:1.65}
 .mode>span{font-size:13.5px;font-weight:620;letter-spacing:-.13px;flex:1}
 .mode small{display:block;font-size:11.7px;line-height:16px;font-weight:400;margin-top:3px;color:var(--muted);letter-spacing:0}
-.mode:disabled{opacity:1}
-.informational .switch{display:none}
-.informational{cursor:default}
 #display{font-size:12.5px}
 #running{gap:8px}
 #runInfo{font-size:11.5px}
@@ -97,10 +94,6 @@ header{height:56px;justify-content:space-between;padding:0 18px}
 .active #display:hover{filter:brightness(1.07)}
 #display,#main{white-space:nowrap}
 input[aria-invalid=true]{border-color:currentColor;color:#a33f24}
-.switch{display:block;position:relative;width:35px;height:21px;border-radius:20px;background:#98aaa4;transition:background-color .2s;}
-.switch:after{content:"";display:block;position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #00180b48;transition:transform .35s var(--spring)}
-.mode[aria-checked=true] .switch{background:#228057}
-.mode[aria-checked=true] .switch:after{transform:translateX(14px)}
 .action{margin:6px 16px 0;gap:8px;height:45px}
 .primary,.secondary{height:43px;border-radius:22px;font-weight:610;font-size:14px;justify-content:center;gap:7px}
 .primary{background:var(--strong);color:var(--on);box-shadow:0 2px 4px var(--shadow);flex:1}
@@ -131,7 +124,6 @@ input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid va
 .active #phase:before{background:radial-gradient(circle at 35% 27%,#eefff3,#87efbb 53%,#3ca581)}
 .issue #phase:before{background:#ffc184}
 .step{background:#1d393da8;color:white;border-color:#ffffff40}
-.switch{background:#6f7b76}
 #error,input[aria-invalid=true]{color:#ffae87}
 @media(max-width:479px){#detail{opacity:1;text-shadow:0 1px 3px #0c302e;background:#102f2eaa;width:max-content;padding:3px 9px;top:94px;border-radius:12px;margin:auto}}
 }
@@ -283,11 +275,29 @@ html[data-still] *,html[data-still] *:before,html[data-still] *:after{transition
   @keyframes waterline{0%{transform:scaleX(.15)}42%{opacity:.9}100%{transform:scaleX(1.28) translateY(3px)}}
   @keyframes approve{from{transform:scale(.75)}}
 }
+#modes{margin:0 16px;min-height:72px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;border-top:1px solid var(--line)}
+#modeButtons{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#modeButtons button{display:flex;align-items:center;justify-content:center;gap:5px;height:34px;border:1px solid transparent;border-radius:11px;color:var(--muted);font-size:12px;font-weight:540;white-space:nowrap}
+#modeButtons button:hover:not(:disabled){background:var(--pale)}
+#modeButtons button[aria-pressed=true]{background:var(--pale);border-color:var(--strong);color:var(--strong);font-weight:620}
+#modeButtons .ico{width:16px;height:16px}
+#lidHelp{text-align:center;color:var(--muted);line-height:15px;font-size:11.5px}
+#openInfo{cursor:default}
+#screenStatus{font-size:13px;font-weight:620;color:var(--strong)}
+@media(min-width:480px){
+  #modes{min-height:76px;margin:0 var(--inset);gap:6px}
+  #modeButtons{gap:8px}
+  #modeButtons button{font-size:14px;height:36px;gap:7px}
+  #modeButtons .ico{width:18px;height:18px}
+  #lidHelp{font-size:13px;line-height:17px}
+  #screenStatus{font-size:15px}
+}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8m-4-3v3"/></symbol>
 <symbol id="lidPassed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
 <symbol id="laptop" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="2"/><path d="M1.8 19.5h20.4M10 14h4"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 5.6Q6 2.9 8.5 4.3L20 11Q21.6 12 20 13L8.5 19.7Q6 21.1 6 18.4Z"/></symbol>
@@ -342,8 +352,16 @@ html[data-still] *,html[data-still] *:before,html[data-still] *:after{transition
 <button id="custom"></button>
 </div>
 <div id="presets" class="presets"><button data-min="30"></button><button data-min="60"></button><button data-min="120"></button><button data-min="240"></button><button id="forever"></button></div>
-<div id="running" hidden><button id="display"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button><div class="meter" aria-hidden="true"><div id="progress"></div></div><span id="runInfo"></span></div>
-<button class="mode" id="lid" role="switch" aria-labelledby="lidTitle" aria-describedby="lidHelp"><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="lidTitle"></strong><small id="lidHelp"></small></span><i class="switch"></i></button>
+<div id="running" hidden><button id="display"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button><span id="screenStatus" class="inline" hidden><svg class="ico" aria-hidden="true"><use href="#monitor"/></svg><span></span></span><div class="meter" aria-hidden="true"><div id="progress"></div></div><span id="runInfo"></span></div>
+<div id="modes" aria-describedby="lidHelp" role="group">
+  <div id="modeButtons">
+    <button id="normal" aria-describedby="lidHelp"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button>
+    <button id="keepScreen" aria-describedby="lidHelp"><svg class="ico" aria-hidden="true"><use href="#monitor"/></svg><span></span></button>
+    <button id="lid" aria-describedby="lidHelp"><svg class="ico" aria-hidden="true"><use href="#laptop"/></svg><span id="lidTitle"></span></button>
+  </div>
+  <small id="lidHelp" aria-live="polite"></small>
+</div>
+<div class="mode" id="openInfo" hidden><svg class="ico" aria-hidden="true"><use href="#laptop"/></svg><span><strong></strong><small></small></span></div>
 <button class="mode" id="testLid" hidden><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="probeTitle"></strong><small id="probeHelp" aria-live="polite"></small></span><b id="tryTest"></b></button>
 <div class="action"><button class="primary" id="main"><svg aria-hidden="true" class="ico"><use id="mainIcon" href="#play"/></svg><span id="actionText"></span></button><button class="secondary" id="extend" hidden></button></div>
 <footer><span class="small"><svg aria-hidden="true" class="ico"><use href="#shield"/></svg><span id="battery"></span></span><button id="settings"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.7 2.5 2.2.9 2.3-1.2 2.6 3.1-1.4 2 .6 2.3 2 1-.9 4-2.6.1-1.4 1.9.4 2.3-3.7 1.6-1.6-1.9h-2.4l-1.6 1.9-3.7-1.6.4-2.3-1.4-1.9-2.6-.1-.9-4 2-1 .6-2.3-1.4-2 2.6-3.1 2.3 1.2 2.2-.9Z"/></svg></button><button id="quit" class="inline"><svg aria-hidden="true" class="ico"><use href="#power"/></svg><span></span></button></footer>

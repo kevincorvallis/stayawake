@@ -11,7 +11,8 @@ function fixture(prefs = {}) {
     prefs: [], helpers: [], holds: [], quits: 0,
     now() { return this.clock; },
     checkBattery() { this.checks.push(this.clock); return this.battery; },
-    inhibit(seconds) {
+    inhibit(seconds,screenOn) {
+      this.screenOn=screenOn;
       this.events.push(['hold', seconds]);
       if (this.failHold) return null;
       const hold = {running: true, id: this.holds.length + 1, seconds};
@@ -73,9 +74,9 @@ test('defaults, duration bounds and explicit preferences do not start timers', (
     assert.equal(f.state.lang, 'en');
     assert.equal(f.state.closed, false);
     assert.equal(f.tick(), 'READY');
-    f.act('prefs', {lang:'ko', mins:1, closed:true});
+    f.act('prefs', {lang:'ko', mins:1, closed:true,screenOn:false});
     f.act('prefs', {lang:'de', mins, closed:1});
-    assert.deepEqual(f.io.prefs.at(-1), {lang:'ko', mins:1, closed:true});
+    assert.deepEqual(f.io.prefs.at(-1), {lang:'ko', mins:1, closed:true,screenOn:false});
     assert.equal(f.act('stop'), 'READY');
     assert.equal(f.act('extend'), 'READY');
     assert.deepEqual(f.io.events, []);
@@ -107,7 +108,7 @@ test('open lid blocks changing mode or duration mid-hold and allows language cha
   f.act('start');
   f.act('start');
   f.act('prefs',{mins:120,closed:true,lang:'ko'});
-  assert.deepEqual(f.io.prefs.at(-1), {lang:'ko',closed:false,mins:60});
+  assert.deepEqual(f.io.prefs.at(-1), {lang:'ko',closed:false,mins:60,screenOn:false});
   assert.equal(f.act('stop'), 'STOPPED');
   assert.equal(f.act('stop'), 'STOPPED');
   assert.deepEqual(f.io.events, [['hold',3600],['release',1]]);
@@ -204,7 +205,7 @@ test('all pending states gate preferences and duplicate starts', () => {
   function check(code) {
     assert.equal(f.act('prefs',{closed:false,mins:420,lang:'ko'}), code);
     assert.equal(f.act('start'),code);
-    assert.deepEqual(f.io.prefs.at(-1), {closed:true,mins:60,lang:'ko'});
+    assert.deepEqual(f.io.prefs.at(-1), {closed:true,mins:60,lang:'ko',screenOn:false});
   }
   f.act('start'); check('AUTH');
   f.status('0 READY 0'); check('STARTING');
@@ -406,7 +407,7 @@ test('Until stopped is opt-in, keeps the last duration and does not survive rela
   assert.equal(f.state.forever,false);
   f.act('prefs',{forever:true});
   assert.equal(f.state.forever,true);
-  assert.deepEqual(f.io.prefs.at(-1),{lang:'en',mins:30,closed:false});
+  assert.deepEqual(f.io.prefs.at(-1),{lang:'en',mins:30,closed:false,screenOn:false});
   f.act('start');
   f.act('prefs',{forever:false,lang:'ko'});
   assert.equal(f.state.forever,true);
@@ -484,4 +485,41 @@ test('closed-lid mode respects a failed or unanswered automatic renewal', () => 
     }else assert.equal(f.status('2 '+error+' 0'),error);
     assert.equal(f.state.started,0);
   }
+});
+
+
+test('screen on keeps the display awake through extensions and renewals',()=>{
+  for(const forever of [false,true]){
+    const f=fixture({closed:true});
+    f.act('prefs',{closed:false,screenOn:true,forever});
+    assert.equal(f.io.prefs.at(-1).screenOn,true);
+    assert.equal(f.act('start'),'ACTIVE');
+    assert.equal(f.io.screenOn,true);
+    f.act('display');
+    assert.deepEqual(f.io.events,[['hold',forever?180:7200]]);
+    f.act('prefs',{screenOn:false,closed:true});
+    f.io.screenOn=false;
+    if(forever)f.tick(90);else f.act('extend');
+    assert.equal(f.io.screenOn,true);
+    assert.equal(f.io.helpers.length,0);
+    assert.equal(f.act('stop'),'STOPPED');
+    assert.ok(f.io.holds.every(h=>h.released));
+  }
+});
+
+test('screen on respects low battery, expiry, quit and exclusive lid choice',()=>{
+  for(const action of ['low','expire','quit']){
+    const f=fixture({mins:1,screenOn:true});
+    f.act('start');
+    assert.equal(f.io.screenOn,true);
+    if(action==='low'){f.io.battery='LOW';assert.equal(f.tick(10),'LOW');}
+    if(action==='expire')assert.equal(f.tick(60),'FINISHED');
+    if(action==='quit')f.act('quit');
+    assert.ok(f.io.holds[0].released);
+  }
+  const f=fixture({screenOn:true});
+  f.act('prefs',{closed:true});
+  assert.equal(f.state.screenOn,false);
+  assert.equal(f.act('start'),'AUTH');
+  assert.equal(f.io.holds.length,0);
 });

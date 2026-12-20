@@ -1,7 +1,7 @@
 // All times in seconds. Port methods isolate macOS calls from timer logic.
 function StayAwakeEngine(io, prefs) {
   var s={lang:prefs.lang==='ko'?'ko':'en',mins:validMinutes(prefs.mins)?prefs.mins:120,
-    forever:false,started:0,closed:prefs.closed===true,code:'READY',end:0,total:0,authorized:false,probe:'idle'};
+    forever:false,started:0,closed:prefs.closed===true,screenOn:prefs.closed!==true&&prefs.screenOn===true,code:'READY',end:0,total:0,authorized:false,probe:'idle'};
   var hold=null, helper=null, pending=null, seq=0, seen='', nextCheck=0, queued=false, asked=0, probeAt=0, probeLast=0, closedSince=0;
   // Unlimited sessions renew short holds. If the app stops responding,
   // the system request or the helper deadline still expires on its own.
@@ -19,7 +19,7 @@ function StayAwakeEngine(io, prefs) {
     if(!safeBattery())return;
     var remaining=add?Math.max(1,s.end-io.now()):seconds();
     var length=add?Math.min(86400,remaining+900):remaining;
-    var newer=io.inhibit(length);
+    var newer=io.inhibit(length,s.screenOn);
     if(!newer){if(!hold||s.forever)finish('ERROR');return;}
     if(!hold)s.started=io.now();
     if(hold)io.release(hold);
@@ -121,9 +121,11 @@ function StayAwakeEngine(io, prefs) {
         if(validMinutes(m.mins))s.mins=m.mins;
         if(typeof m.forever==='boolean')s.forever=m.forever;
         if(typeof m.closed==='boolean')s.closed=m.closed;
+        if(typeof m.screenOn==='boolean')s.screenOn=m.screenOn;
+        if(s.closed)s.screenOn=false;
         if(s.code!=='RESTORE'&&s.code!=='NOHELPER')s.code='READY';
       }
-      io.save({lang:s.lang,mins:s.mins,closed:s.closed});
+      io.save({lang:s.lang,mins:s.mins,closed:s.closed,screenOn:s.screenOn});
     }else if(m.a==='retry'&&s.code==='RESTORE'&&helper&&s.authorized){
       write('STOP',0);
     }else if(m.a==='start'&&!busy()){
@@ -135,7 +137,7 @@ function StayAwakeEngine(io, prefs) {
     }else if(m.a==='test'&&s.closed&&s.code==='ACTIVE'){
       if(s.probe==='waiting')s.probe='idle';
       else{probeAt=probeLast=io.now();closedSince=0;s.probe='waiting';}
-    }else if(m.a==='display'&&s.code==='ACTIVE'){
+    }else if(m.a==='display'&&s.code==='ACTIVE'&&!s.screenOn){
       io.sleepDisplay();
     }else if(m.a==='quit'){
       if(hold){io.release(hold);hold=null;}

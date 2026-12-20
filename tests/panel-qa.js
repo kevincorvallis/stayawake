@@ -66,6 +66,16 @@
       expect(id(lang).getAttribute('aria-pressed')==='true','locale selection '+lang);
       for(const e of ['brand','lidHelp','lidTitle','main','quit','battery','caption','phase'])expect(local(text(e)),lang+' locale '+e);
       layout(lang+' ready');
+      next('prefs','keepScreen');
+      expect(log.at(-1).screenOn&&!log.at(-1).closed&&local(text('lidHelp')),'screen on selection');
+      layout(lang+' screen on ready');
+      next('start','main');active();
+      expect(id('display').hidden&&!id('screenStatus').hidden&&local(text('screenStatus')),'screen hold status');
+      expect(id('keepScreen').disabled&&id('normal').disabled,'no mode switch while active');
+      layout(lang+' screen on active');
+      next('stop','main');modeReady(lang);
+      next('prefs','normal');
+      expect(!log.at(-1).screenOn&&!log.at(-1).closed,'return to standard');
       const rail=id('presets').style;
       expect(rail.getPropertyValue('--choice')==='2'&&rail.getPropertyValue('--chosen')==='1','two hour highlight');
       silent('settings');
@@ -155,7 +165,7 @@
       silent('cancel');expect(id('overlay').hidden,'cancel quit');
       silent('quit');next('quit','confirm');
       next('stop','main');modeReady(lang);next('quit','quit');
-      next('prefs','lid');expect(log.at(-1).closed&&id('lid').getAttribute('aria-checked')==='true','closed preference');
+      next('prefs','lid');expect(log.at(-1).closed&&id('lid').getAttribute('aria-pressed')==='true','closed preference');
       silent('main');expect(document.activeElement===id('cancel'),'safe approval focus');expect(local(text('message'))&&!id('overlay').hidden,'authorization sheet');layout(lang+' prompt');
       silent('cancel');expect(id('overlay').hidden,'cancel auth');
       silent('main');next('start','confirm');
@@ -164,7 +174,7 @@
         expect(id('main').disabled&&id('lid').disabled,'busy '+code);silent('main');
       }
       active(true);layout(lang+' closed');
-      expect(!id('testLid').hidden&&id('lid').hidden,'closed test available');
+      expect(!id('testLid').hidden&&id('modes').hidden,'closed test available');
       for(const probe of ['idle','waiting','pass','gap','unknown']){
         window.applyNative({probe});
         layout(lang+' probe '+probe);

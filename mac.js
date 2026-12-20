@@ -144,7 +144,7 @@ function sleepDisplay(){
 function port(){
   return {now:epoch,authorize:authorize,read:readStatus,send:request,save:save,quit:closeApp,sleepDisplay:sleepDisplay,
     checkBattery:checkBattery,checkOverride:checkOverride,readLid:readLid,running:running,release:terminate,endHelper:terminate,result:collect,
-    inhibit:function(n){return spawn('/usr/bin/caffeinate',['-i','-t',String(n),'-w',String(parentPID)],false);}};
+    inhibit:function(n,screenOn){return spawn('/usr/bin/caffeinate',[screenOn?'-di':'-i','-t',String(n),'-w',String(parentPID)],false);}};
 }
 // Both presentations share one web view and one timer. Closing either
 // leaves the status item and the timer alive.
@@ -184,12 +184,12 @@ function publish(force){
   }catch(e){activity=null;}
   var label=ko?'잠자기 방지':'Stay Awake';
   if(lastTitle!==title+s.lang){
-    var sym=$.NSImage.imageWithSystemSymbolNameAccessibilityDescription(live?'sun.max.fill':'sun.horizon',label);
+    var sym=$.NSImage.imageWithSystemSymbolNameAccessibilityDescription(live?(s.screenOn?'display':'sun.max.fill'):'sun.horizon',label);
     if(sym && !sym.isNil()){sym.template=true;item.button.image=sym;item.button.imagePosition=2;}
     else title='☀︎'+title;
     mainWindow.title=$(label);
     item.button.title=$(title);
-    var description=label+(live&&s.forever?(ko?' · 중지할 때까지 계속':' · Awake until stopped'):title);
+    var description=label+(live&&s.screenOn?(ko?' · 화면 켜짐':' · Screen on'):'')+(live&&s.forever?(ko?' · 중지할 때까지 계속':' · Awake until stopped'):title);
     item.button.toolTip=$(description);
     item.button.setAccessibilityLabel($(description));
     lastTitle=title+s.lang;
