@@ -9,7 +9,7 @@ Start a download, export a movie, or let a backup finish without a bright screen
 
 ### [Download the Mac preview · 0.9.0](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.0/Stay-Awake-0.9.0-macOS.zip)
 
-**Preview for testers.** This build has a Developer ID signature but lacks Apple notarization. Gatekeeper rejected it in our check. If macOS blocks the app, leave your security settings in place and wait for a notarized release.
+**Apple notarized this preview.** Gatekeeper accepted the signed app. Start with the lid open. Closed-lid mode still needs a physical test.
 
 The app targets macOS 13 or later on Apple silicon and Intel. We tested on Apple silicon with macOS 26.
 

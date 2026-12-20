@@ -9,7 +9,7 @@
 
 ### [Mac용 미리 보기 버전 0.9.0 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.0/Stay-Awake-0.9.0-macOS.zip)
 
-**테스트용 버전이에요.** 개발자 인증서로 서명했지만 아직 Apple 공증을 받지 못했어요. 테스트에서 Gatekeeper가 실행을 차단했어요. Mac에서 앱을 열 수 없다면 보안 설정을 그대로 두고 공증 버전이 나올 때까지 기다려 주세요.
+**Apple 공증을 받은 미리 보기 버전이에요.** Gatekeeper 검사도 통과했어요. 먼저 덮개를 열고 써 보세요. 덮개를 닫고 쓰는 기능은 실제 기기에서 더 확인해야 해요.
 
 macOS 13 이상을 쓰는 Apple Silicon Mac과 Intel Mac용으로 만들었어요. macOS 26을 쓰는 Apple Silicon Mac에서 테스트했어요.
 
