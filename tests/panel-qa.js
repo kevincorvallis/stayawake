@@ -165,6 +165,11 @@
         window.applyNative({probe});
         layout(lang+' probe '+probe);
         expect(local(text('probeTitle'))&&local(text('probeHelp'))&&local(text('tryTest')),lang+' probe '+probe);
+        if(['idle','waiting','pass'].includes(probe)){
+          expect(text('probeTitle')===dict[lang].probeTitles[probe],lang+' specific test state '+probe);
+          expect(/lock|잠[금길기]/i.test(text('probeHelp')),lang+' lock screen guidance '+probe);
+        }
+        expect(id('testLid').querySelector('use').getAttribute('href')===(probe==='pass'?'#lidPassed':'#laptop'),lang+' success icon '+probe);
         next('test','testLid');
       }
       silent('quit');

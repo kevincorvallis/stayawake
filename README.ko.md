@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake · 잠자기 방지</h1>
 <p align="center"><strong>화면은 꺼도 Mac은 계속 일해요.</strong></p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.2">출시 안내</a> · <a href="LICENSE">MIT 라이선스</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.3">출시 안내</a> · <a href="LICENSE">MIT 라이선스</a></p>
 
 ![달빛이 비치는 호숫가에서 노트북 옆에 잠든 여우](assets/fox-by-the-lake.png)
 
 파일을 내려받거나 동영상을 내보낼 때 밤새 화면을 켜 둘 필요가 없어요. Mac 메뉴 막대에서 타이머를 켜고 화면만 끄세요. 누구나 무료로 쓸 수 있는 오픈 소스 앱이에요. 광고나 구독, 회원 가입도 없어요.
 
-### [Mac용 미리 보기 버전 0.9.2 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.2/Stay-Awake-0.9.2-macOS.zip)
+### [Mac용 미리 보기 버전 0.9.3 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.3/Stay-Awake-0.9.3-macOS.zip)
 
 **Apple 공증을 받은 미리 보기 버전이에요.** Gatekeeper 검사도 통과했어요. 먼저 덮개를 열고 써 보세요. 중요한 작업을 맡기기 전에 내 Mac에서도 덮개를 닫고 테스트해 보세요.
 
@@ -49,11 +49,22 @@ macOS 13 이상을 쓰는 Apple Silicon Mac과 Intel Mac용으로 만들었어�
 
 </details>
 
+### 화면이 잠기면 Mac도 잠든 건가요?
+
+화면이 꺼지거나 잠겨도 Mac은 계속 작업할 수 있어요. 덮개를 열 때 암호를 물어봐도 정상이에요. Stay Awake는 잠금 설정을 바꾸지 않아요.
+
+1. **덮개를 닫아도 잠자기 방지**를 켜고 타이머를 시작하세요.
+2. **덮개를 닫아도 잠자기 방지 중**이 뜰 때까지 기다리세요.
+3. **테스트**를 누르고 덮개를 20초 동안 닫으세요.
+4. 덮개를 열고 잠금을 푸세요.
+
+체크 표시가 뜨면 덮개를 닫은 동안 타이머가 계속 작동했다는 뜻이에요. 다운로드 등 다른 작업의 진행 상황은 해당 앱에서 확인하세요.
+
 ### 잠자기와 관리자 승인
 
 **덮개를 열어 두는 게 기본이에요.** 타이머가 끝날 때까지 Mac이 자동으로 잠들지 않아요. 화면은 평소처럼 꺼져요. 전원 설정을 바꾸지 않아서 관리자 승인이 필요 없어요.
 
-**덮개를 닫고 쓰는 기능은 아직 실험 중이에요.** Apple Silicon MacBook 한 대에서 전원을 뽑고 덮개를 닫아도 백그라운드 작업이 계속되는 걸 확인했어요. Apple이 공식적으로 안내하지 않는 설정이라 기종에 따라 작동하지 않을 수 있어요. 이 기능을 켜고 타이머를 시작한 뒤 화면 안내에 따라 테스트해 보세요. 통풍이 잘되는 단단한 곳에 Mac을 두세요. 작동 중인 Mac을 가방에 넣지 마세요.
+**덮개를 닫고 쓰는 기능은 아직 실험 중이에요.** Apple Silicon MacBook 한 대에서 전원을 뽑고 덮개를 닫아도 백그라운드 작업이 계속되는 걸 확인했어요. Apple이 공식적으로 안내하지 않는 설정이라 기종에 따라 작동하지 않을 수 있어요. 통풍이 잘되는 단단한 곳에 Mac을 두세요. 작동 중인 Mac을 가방에 넣지 마세요.
 
 이 기능은 Mac 전체의 잠자기 설정을 잠시 바꿔요. macOS가 관리자 승인을 요청할 수 있어요. 타이머가 끝난 뒤 15분 안에 다시 시작하면 승인 절차를 생략할 수 있어요. 앱을 종료하면 임시 보조 프로그램도 종료돼요. 앱은 암호를 읽거나 저장하지 않아요. 상시 실행되는 서비스도 설치하지 않아요.
 

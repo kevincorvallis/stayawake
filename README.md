@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake</h1>
 <p align="center"><strong>Turn off the screen. Let your Mac finish the job.</strong></p>
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.2">Release notes</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.3">Release notes</a> · <a href="LICENSE">MIT license</a></p>
 
 ![A fox asleep beside a laptop, looking out over a moonlit lake](assets/fox-by-the-lake.png)
 
 Start a download, export a movie, or let a backup finish without a bright screen in the room. Stay Awake lives in the Mac menu bar. It’s free and open source, with no ads, subscriptions, accounts, or tracking.
 
-### [Download the Mac preview · 0.9.2](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.2/Stay-Awake-0.9.2-macOS.zip)
+### [Download the Mac preview · 0.9.3](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.3/Stay-Awake-0.9.3-macOS.zip)
 
 **Apple notarized this preview.** Gatekeeper accepted the signed app. Start with the lid open. Test closed-lid mode on your Mac before you rely on it.
 
@@ -49,11 +49,22 @@ Open Stay Awake from Applications for the larger window. Closing the window leav
 
 </details>
 
+### Did my Mac go to sleep?
+
+A dark screen or an unlock prompt is normal. Your Mac can keep working while the screen stays locked. Stay Awake leaves your password settings alone.
+
+1. Start a timer with **Keep awake with lid closed** on.
+2. Wait for **Closed-lid mode is on**.
+3. Click **Test** and close the lid for 20 seconds.
+4. Reopen the lid and unlock your Mac.
+
+A checkmark means the timer kept running during the test. Check the progress of your download or other work separately.
+
 ### How sleep works
 
 **Lid open** is the default. macOS keeps the Mac from idle sleep for the timer. The display can sleep on its own. This mode needs no administrator approval and changes no power settings.
 
-**Lid closed** is experimental, including on battery. A background task kept running with the lid closed on one Apple silicon MacBook on battery. It uses an undocumented system-wide sleep setting that may not work on your Mac. To check your Mac, start a closed-lid timer and click **Test**. Follow the instructions on screen. Keep the Mac on a hard surface with room for air. Never put it in a bag while it runs.
+**Lid closed** is experimental, including on battery. A background task kept running with the lid closed on one Apple silicon MacBook on battery. It uses an undocumented system-wide sleep setting that may not work on your Mac. Keep the Mac on a hard surface with room for air. Never put it in a bag while it runs.
 
 If you enable this option, macOS may ask for administrator approval. A temporary helper can reuse approval for 15 idle minutes. Quit the app to end it sooner. Stay Awake never reads or saves your password. It installs no permanent service.
 
