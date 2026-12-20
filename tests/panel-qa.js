@@ -66,6 +66,8 @@
       expect(id(lang).getAttribute('aria-pressed')==='true','locale selection '+lang);
       for(const e of ['brand','lidHelp','lidTitle','main','quit','battery','caption','phase'])expect(local(text(e)),lang+' locale '+e);
       layout(lang+' ready');
+      const rail=id('presets').style;
+      expect(rail.getPropertyValue('--choice')==='2'&&rail.getPropertyValue('--chosen')==='1','two hour highlight');
       silent('settings');
       for(const status of ['unavailable','idle','checking','failed','changed','current','available','installing']){
         const update={current:'0.9.1',version:'0.9.2',checked:1797740000,status,safe:false,mode:'manual'};
@@ -91,6 +93,7 @@
       expect(log.at(-1).forever===true&&text('time')==='∞'&&local(text('caption')),'select until stopped');
       expect(id('custom').getAttribute('aria-label').includes(dict[lang].pick),'custom time action has one label');
       expect(!id('time').closest('button')&&!id('caption').closest('button'),'no duplicate actions');
+      expect(rail.getPropertyValue('--choice')==='4','unlimited highlight');
       layout(lang+' selected forever');
       next('start','main');
       window.applyNative({code:'ACTIVE',forever:true,started:Math.floor(Date.now()/1000)-65});
@@ -129,6 +132,7 @@
       id('mm').dispatchEvent(new Event('input'));
       expect(id('error').hidden&&!id('mm').hasAttribute('aria-invalid'),'clear stale error');
       id('hh').value=24;id('mm').value=0;next('prefs','confirm');
+      expect(rail.getPropertyValue('--chosen')==='0','no preset highlight for custom duration');
       expect(text('time')==='24:00:00'&&id('plus').disabled,'maximum');silent('plus');
       click('custom');id('hh').value=0;id('mm').value=1;key('mm','Enter');
       expect(log.at(-1).mins===1&&id('minus').disabled&&id('overlay').hidden,'minimum via Enter');silent('minus');
@@ -205,6 +209,16 @@
       }
       modeReady(lang);
     }
+    // One accessible time value. Updating the seconds must not animate every digit.
+    const time=id('time');
+    setReadout('01:23:46');
+    const stableHour=time.firstElementChild;
+    setReadout('01:23:45');
+    expect(time.children.length===8&&stableHour===time.firstElementChild,'retain unchanged digit nodes');
+    expect(time.getAttribute('aria-label')==='01:23:45'&&text('time')==='01:23:45','one accessible value');
+    expect(time.lastElementChild.classList.contains('roll')===(!document.hidden&&!reducedMotion.matches),'honor visibility and reduced motion');
+    setReadout('∞');setReadout('02:00:00');
+    expect(text('time')==='02:00:00'&&!time.querySelector('.roll'),'return from unlimited without stale digits');
     // Loop actions through the real timer engine with a mock device.
     const oldNow=Date.now;
     let clock=Math.floor(oldNow()/1000),low=false,displayOff=0,approvals=0;

@@ -21,6 +21,8 @@ macOS 13 이상을 쓰는 Apple Silicon Mac과 Intel Mac용으로 만들었어�
 
 처음 열면 간단한 사용법이 나와요. 타이머를 쓰지 않을 때 톱니바퀴를 누르고 **사용법 보기**를 선택하면 다시 볼 수 있어요.
 
+시스템 설정 → 손쉬운 사용 → 디스플레이에서 **동작 줄이기**를 켜면 숫자가 부드럽게 넘어가는 효과를 끌 수 있어요.
+
 <details>
 <summary>첫 화면에서 사용법 보기</summary>
 
@@ -45,7 +47,7 @@ macOS 13 이상을 쓰는 Apple Silicon Mac과 Intel Mac용으로 만들었어�
 <details>
 <summary>타이머를 시작하고 시간을 늘린 뒤 멈추는 모습 보기</summary>
 
-<p align="center"><img src="assets/demo.gif" width="364" alt="1분 타이머에 15분을 추가한 뒤 중지하는 모습"></p>
+<p align="center"><img src="assets/demo.gif" width="450" alt="1분 타이머에 15분을 추가한 뒤 중지하는 모습"></p>
 
 </details>
 

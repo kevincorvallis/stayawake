@@ -116,11 +116,49 @@ function present(next){
   tick();
 }
 window.applyNative=present;
+// Animate only the digits that change. Keep one readable value for VoiceOver.
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+// Never leave a transition paused between two values when a window reopens.
+function syncVisibility(){
+  document.documentElement.toggleAttribute('data-still',document.hidden);
+  if(document.hidden||reducedMotion.matches){
+    $('time').querySelectorAll('.roll').forEach(slot=>slot.classList.remove('roll'));
+  }
+}
+document.addEventListener('visibilitychange',syncVisibility);
+reducedMotion.addEventListener('change',syncVisibility);
+syncVisibility();
+function setReadout(value){
+  const time=$('time'),previous=time.textContent;
+  if(previous===value&&time.hasAttribute('aria-label'))return;
+  time.setAttribute('role','timer');
+  time.setAttribute('aria-label',value);
+  if(value==='∞'){time.textContent=value;return;}
+  const roll=!document.hidden&&!reducedMotion.matches&&previous.length===value.length;
+  const travel=previous>value?'-100%':'100%';
+  if(time.children.length!==value.length)time.replaceChildren();
+  Array.from(value).forEach((digit,index)=>{
+    const oldSlot=time.children[index];
+    if(oldSlot&&previous[index]===digit)return;
+    const slot=document.createElement('span'),number=document.createElement('i');
+    slot.className='figure';
+    slot.setAttribute('aria-hidden','true');
+    if(digit===':')number.className='colon';
+    if(roll&&previous[index]!==digit){
+      number.dataset.old=previous[index];
+      number.style.setProperty('--travel',travel);
+      slot.classList.add('roll');
+    }
+    number.textContent=digit;
+    slot.appendChild(number);
+    if(oldSlot)oldSlot.replaceWith(slot);else time.appendChild(slot);
+  });
+}
 function tick(){
   const live=state.code==='ACTIVE'||state.code==='ADDING';
   const left=live ? Math.max(0,state.end-now()) : 60*state.mins;
   const text=state.forever?'∞':pad(Math.floor(left/3600))+':'+pad(Math.floor(left/60)%60)+':'+pad(left%60);
-  if($('time').textContent!==text) $('time').textContent=text;
+  setReadout(text);
   if(!live){
     const label=tr().pick+' · '+(state.forever?tr().forever:text);
     if($('custom').getAttribute('aria-label')!==label)$('custom').setAttribute('aria-label',label);
@@ -180,7 +218,11 @@ function render(){
   document.querySelectorAll('[data-min]').forEach((b,i)=>{
     b.textContent=t.presets[i]; b.disabled=busy; b.setAttribute('aria-pressed',String(!state.forever&&+b.dataset.min===state.mins));
   });
+  const presets=$('presets'),selected=presets.querySelector('[aria-pressed=true]');
+  presets.style.setProperty('--chosen',selected?'1':'0');
+  if(selected)presets.style.setProperty('--choice',String(Array.from(presets.children).indexOf(selected)));
   const testing=live&&state.closed;
+  $('testLid').classList.toggle('passed',testing&&state.probe==='pass');
   $('lid').hidden=testing;
   $('testLid').hidden=!testing;
   $('testLid').disabled=busy;

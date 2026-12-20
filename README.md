@@ -19,7 +19,7 @@ The app targets macOS 13 or later on Apple silicon and Intel. We tested on Apple
 
 If you have 0.9.1 or earlier, finish your timer, quit and replace the app once. Version 0.9.2 adds updates inside the app.
 
-The first launch shows a short tour. Click the gear and choose **Quick tour** to see it again when the timer is idle.
+The first launch shows a short tour. For a still timer, turn on **Reduce motion** in System Settings under Accessibility → Display. Click the gear and choose **Quick tour** to see it again when the timer is idle.
 
 <details>
 <summary>See the first-launch tour</summary>
@@ -45,7 +45,7 @@ Open Stay Awake from Applications for the larger window. Closing the window leav
 <details>
 <summary>Watch a one-minute timer start, extend, and stop</summary>
 
-<p align="center"><img src="assets/demo.gif" width="364" alt="A short timer counts down, gains fifteen minutes and stops"></p>
+<p align="center"><img src="assets/demo.gif" width="450" alt="A short timer counts down, gains fifteen minutes and stops"></p>
 
 </details>
 
