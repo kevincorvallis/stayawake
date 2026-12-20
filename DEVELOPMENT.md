@@ -39,3 +39,13 @@ Leave an existing sleep override alone. Check that the app reports the conflict 
 9. Connect and disconnect power during a timer.
 
 Simulate low battery and helper failure. Never run the helper by hand as root. The helper accepts only bounded timer commands for a temporary session. It checks the app process, user ID, and process start time. It refuses a second lock or an existing override. The shared macOS setting has no owner field. Another tool can race with these checks. See [recovery](README.md#stop-recover-or-uninstall).
+
+## Until stopped
+
+The app renews a three-minute sleep request every 90 seconds. This limits the effect of a frozen app. Closed-lid mode uses the same bounded commands as a timed session. Each extension uses the current helper. The app never saves the unlimited choice to disk.
+
+1. Choose **∞** and start a session.
+2. Check the sun and **∞** in the menu bar.
+3. Close the window and wait at least three minutes.
+4. Reopen the app and check elapsed time in both views.
+5. Check that Stop clears the request and removes **∞** from the menu bar.

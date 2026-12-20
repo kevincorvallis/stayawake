@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake</h1>
 <p align="center"><strong>Turn off the screen. Let your Mac finish the job.</strong></p>
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.0">Release notes</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="README.ko.md">한국어</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.1">Release notes</a> · <a href="LICENSE">MIT license</a></p>
 
 ![A fox asleep beside a laptop, looking out over a moonlit lake](assets/fox-by-the-lake.png)
 
 Start a download, export a movie, or let a backup finish without a bright screen in the room. Stay Awake lives in the Mac menu bar. It’s free and open source, with no ads, subscriptions, accounts, or tracking.
 
-### [Download the Mac preview · 0.9.0](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.0/Stay-Awake-0.9.0-macOS.zip)
+### [Download the Mac preview · 0.9.1](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.1/Stay-Awake-0.9.1-macOS.zip)
 
 **Apple notarized this preview.** Gatekeeper accepted the signed app. Start with the lid open. Closed-lid mode still needs a physical test.
 
@@ -25,7 +25,11 @@ The app targets macOS 13 or later on Apple silicon and Intel. We tested on Apple
 
 Select 30 minutes, 1 hour, 2 hours, or 4 hours. Click the time to choose any duration from 1 minute to 24 hours. The menu bar shows the time left. Click **+15 min** for more time or **Stop timer** to end early.
 
-<p align="center"><img src="assets/english-light.png" width="330" alt="Two-hour timer with the lid option off"> <img src="assets/korean-dark.png" width="330" alt="Korean countdown with display and stop controls in dark mode"></p>
+Want to leave it on? Choose **∞ Always** in the window or **∞** in the menu bar. Click **Keep awake**. The sun and **∞** stay in the menu bar until you stop, quit, or reach the battery cutoff. Reopening the app after you quit does not start a session.
+
+Open Stay Awake from Applications for the larger window. Closing the window leaves your session alone. Click the sunrise for quick controls, then the arrow in the corner to return to the window.
+
+<p align="center"><img src="assets/window.png" width="420" alt="Stay Awake window with the fox illustration and duration choices"> <img src="assets/menu.png" width="277" alt="Menu bar controls showing an unlimited session and elapsed time"></p>
 
 <details>
 <summary>Watch a one-minute timer start, extend, and stop</summary>

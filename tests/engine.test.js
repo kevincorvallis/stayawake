@@ -400,3 +400,88 @@ test('retry only through the current authorized session after failed restoration
   assert.equal(f.act('retry'),'STOPPED');
   assert.equal(f.io.commands.length,3);
 });
+
+test('Until stopped is opt-in, keeps the last duration and does not survive relaunch', () => {
+  const f=fixture({mins:30,forever:true});
+  assert.equal(f.state.forever,false);
+  f.act('prefs',{forever:true});
+  assert.equal(f.state.forever,true);
+  assert.deepEqual(f.io.prefs.at(-1),{lang:'en',mins:30,closed:false});
+  f.act('start');
+  f.act('prefs',{forever:false,lang:'ko'});
+  assert.equal(f.state.forever,true);
+  assert.equal(f.state.lang,'ko');
+  f.act('extend');
+  assert.equal(f.io.holds.length,1);
+  f.act('stop');
+  f.act('prefs',{forever:false});
+  f.act('start');
+  assert.equal(f.io.holds.at(-1).seconds,1800);
+});
+
+test('unlimited sessions last beyond 48 hours without issuing an unbounded hold', () => {
+  const f=fixture();
+  f.act('prefs',{forever:true});
+  f.act('start');
+  const started=f.state.started;
+  for(let i=0;i<2000;i++) {
+    assert.equal(f.tick(90),'ACTIVE');
+    assert.equal(f.io.holds.at(-1).seconds,180);
+    assert.equal(f.io.holds.at(-2).released,true);
+    assert.equal(f.state.started,started);
+  }
+  assert.equal(f.io.clock-started,180000);
+  assert.equal(f.act('stop'),'STOPPED');
+  assert.ok(f.io.holds.every(h=>h.released));
+});
+
+test('unlimited mode releases on low power, failed renewal, missed renewal or quit', () => {
+  for(const problem of ['low','failure','late','quit']){
+    const f=fixture();
+    f.act('prefs',{forever:true});
+    f.act('start');
+    if(problem==='low'){f.io.battery='LOW';assert.equal(f.tick(10),'LOW');}
+    if(problem==='failure'){f.io.failHold=true;assert.equal(f.tick(90),'ERROR');}
+    if(problem==='late')assert.equal(f.tick(181),'ERROR');
+    if(problem==='quit')f.act('quit');
+    assert.equal(f.io.holds.length,1);
+    assert.ok(f.io.holds[0].released);
+  }
+});
+
+test('unlimited lid mode renews in one approved session and Stop wins during renewal', () => {
+  const f=fixture({closed:true});
+  f.act('prefs',{forever:true});
+  assert.equal(f.act('start'),'AUTH');
+  f.status('0 READY 0');
+  assert.equal(f.io.commands[0],'1 START 180\n');
+  f.status('1 ACTIVE '+(epoch+180));
+  for(let seq=2;seq<=2002;seq++){
+    assert.equal(f.tick(90),'ACTIVE');
+    assert.equal(f.io.commands.at(-1),seq+' EXTEND 90\n');
+    f.tick();
+    assert.equal(f.io.commands.length,seq);
+    if(seq<2002)f.status(seq+' ACTIVE '+(f.io.clock+180));
+  }
+  assert.equal(f.io.helpers.length,1);
+  assert.equal(f.act('stop'),'STOPPING');
+  assert.equal(f.io.commands.at(-1),'2003 STOP 0\n');
+  assert.equal(f.status('2002 ACTIVE '+(f.io.clock+180)),'STOPPING');
+  assert.equal(f.status('2003 STOPPED 0'),'STOPPED');
+});
+
+test('closed-lid mode respects a failed or unanswered automatic renewal', () => {
+  for(const error of ['LOW','LOST','RESTORE','timeout']){
+    const f=fixture({closed:true});
+    f.act('prefs',{forever:true});
+    f.act('start');
+    f.status('0 READY 0');
+    f.status('1 ACTIVE '+(epoch+180));
+    f.tick(90);
+    if(error==='timeout'){
+      assert.equal(f.tick(16),'NOHELPER');
+      assert.equal(f.io.commands.at(-1),'3 QUIT 0\n');
+    }else assert.equal(f.status('2 '+error+' 0'),error);
+    assert.equal(f.state.started,0);
+  }
+});

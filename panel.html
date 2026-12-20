@@ -115,6 +115,58 @@ input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid va
 #error{color:#ffae87}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+#openWindow{display:grid;place-items:center;margin-left:8px;height:27px;width:28px;border-radius:7px;color:var(--muted)}
+#openWindow:hover{background:var(--pale);color:var(--ink)}
+header .langs{margin-left:auto}
+#lakeView{display:none}
+@media(min-width:480px){
+  main{width:100%;height:100%;--inset:36px}
+  header{position:absolute;bottom:0;right:94px;height:60px;padding:0;z-index:1}
+  header .brand,.scene>svg{display:none}
+  #lakeView{display:block;width:100%;height:auto;aspect-ratio:3;object-fit:cover;flex:none}
+  .scene{height:144px;border-radius:0;color:var(--ink);background:none;margin:0}
+  .scene:after{content:none}
+  #phase{top:19px;font-size:14px;font-weight:600;letter-spacing:.1px}
+  .clockline{top:37px;height:76px;left:66px;right:66px}
+  #time{height:76px;font-size:62px;font-weight:580;letter-spacing:-2px}
+  .step{width:38px;height:38px;background:var(--pale);color:var(--ink);border:0;box-shadow:none}
+  .step .ico{width:20px;height:20px}
+  #detail{top:111px;font-size:14px;color:var(--strong);height:24px}
+  .presets,#running{height:65px;margin:0 var(--inset);gap:10px;padding-bottom:9px;box-sizing:border-box}
+  .presets button,#display{height:39px;font-size:15px}
+  #display{padding:0 14px;gap:7px}
+  #runInfo{font-size:13px}
+  .mode{margin:0 var(--inset);min-height:76px;gap:14px}
+  .mode .ico{width:27px;height:27px}
+  .mode>span{font-size:15px}
+  .mode small,#testLid small{font-size:13px;line-height:18px}
+  #tryTest{font-size:14px;height:35px}
+  .action{margin:5px var(--inset) 0;height:52px}
+  .action button{height:50px;font-size:17px}
+  .action .secondary{padding:0 24px}
+  .sheet{width:350px}
+  footer{padding:0 var(--inset);font-size:12.5px}
+  #quit{font-size:13px}
+}
+#forever{font-size:23px;line-height:1}
+#forever span{font-size:14px;vertical-align:3px}
+@media(max-width:479px){
+  .presets{gap:5px}
+  .presets button{font-size:12px}
+  #forever{flex:0 0 44px}
+  #forever span{display:none}
+}
+.unlimited #time{font-size:64px;line-height:.8}
+.unlimited .step{visibility:hidden}
+.unlimited #runInfo{margin-left:auto}
+.unlimited #running .meter{display:none}
+@media(min-width:480px){
+  #forever{flex:1.28}
+  .unlimited #time{font-size:86px}
+  #openWindow{background:var(--pale)}
+  .mode strong{font-weight:620}
+}
+.langs button:focus-visible{outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -131,7 +183,9 @@ input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid va
 <header>
 <div class="brand"><svg width="25" height="25" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#155847"/><circle cx="16" cy="16" r="7" fill="#ffd78c"/><path d="M3 21q5-5 13-2t13-3v5q-8 6-16 3T3 25" fill="#87caa3"/><path d="M7 12 5 11M10 8 9 6M16 6V4m6 4 1-2m2 6 2-1" stroke="#ffe6a3" stroke-width="1.6" stroke-linecap="round"/></svg><span id="brand">Stay Awake</span></div>
 <div class="langs" role="group" id="langs" aria-label="Language"><button id="en" lang="en">EN</button><button id="ko" lang="ko">한국어</button></div>
+<button id="openWindow" aria-label="Open window"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path id="expandIcon" d="M14 4h6v6m0-6-8 8m-2-7H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></button>
 </header>
+<img id="lakeView" alt="" width="540" height="180" src="data:image/jpeg;base64,FOX_JPEG">
 <div class="scene">
 <svg viewBox="0 0 332 187" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -160,7 +214,7 @@ input{display:block;width:100%;height:48px;margin:5px 0 14px;border:1px solid va
 <div class="clockline"><button class="step" id="minus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="time" dir="ltr">02:00:00</button><button class="step" id="plus"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
 <button id="detail"><svg aria-hidden="true" class="ico" id="pen"><use href="#edit"/></svg><span id="caption"></span></button>
 </div>
-<div id="presets" class="presets"><button data-min="30"></button><button data-min="60"></button><button data-min="120"></button><button data-min="240"></button></div>
+<div id="presets" class="presets"><button data-min="30"></button><button data-min="60"></button><button data-min="120"></button><button data-min="240"></button><button id="forever"></button></div>
 <div id="running" hidden><button id="display"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg><span></span></button><div class="meter"><div id="progress"></div></div><span id="runInfo"></span></div>
 <button class="mode" id="lid" role="switch"><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="lidTitle"></strong><small id="lidHelp"></small></span><i class="switch"></i></button>
 <button class="mode" id="testLid" hidden><svg aria-hidden="true" class="ico"><use href="#laptop"/></svg><span><strong id="probeTitle"></strong><small id="probeHelp" aria-live="polite"></small></span><b id="tryTest"></b></button>

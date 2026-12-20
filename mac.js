@@ -1,6 +1,7 @@
 // JavaScript for Automation (JXA), run locally by macOS. All resources are embedded at build time.
 ObjC.import('Cocoa');
 ObjC.import('WebKit');
+var mainWindow, fullView, compactView;
 var app, item, popup, browser, events, ticker, controller, preferences, service, activity;
 var lastModel='', lastTitle='', ready=false, quitting=false, parentPID=0, ownerID=0, firstShow=true;
 function unbox(value){try{return ObjC.unwrap(value);}catch(e){return null;}}
@@ -60,7 +61,7 @@ function authorize(lang){
   var cmd='/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash --noprofile --norc -c '+
     shellLiteral(HELPER_SOURCE)+' stayawake '+parentPID+' '+ownerID+' '+token;
   var prompt=lang==='ko'?'잠자기 방지 앱이 덮개를 닫아도 Mac을 깨어 있게 하려면 관리자 승인이 필요합니다.':'Stay Awake needs approval to keep your Mac awake with the lid closed.';
-  var apple=['on run argv','with timeout of 100000 seconds','try',
+  var apple=['on run argv','with timeout of 30000000 seconds','try',
     'do shell script (item 1 of argv) with prompt (item 2 of argv) with administrator privileges',
     'return "ENDED"','on error msg number n','if n is -128 then return "DENIED"',
     'return "ERROR"','end try','end timeout','end run'].join('\n');
@@ -123,7 +124,23 @@ function port(){
     checkBattery:checkBattery,checkOverride:checkOverride,readLid:readLid,running:running,release:terminate,endHelper:terminate,result:collect,
     inhibit:function(n){return spawn('/usr/bin/caffeinate',['-i','-t',String(n),'-w',String(parentPID)],false);}};
 }
+// Both presentations share one web view and one timer. Closing either
+// leaves the status item and the timer alive.
+function attach(host){
+  browser.removeFromSuperview;
+  browser.frame=host.bounds;
+  host.addSubview(browser);
+}
+function showWindow(){
+  if(popup.shown)popup.close;
+  attach(fullView);
+  app.activateIgnoringOtherApps(true);
+  mainWindow.makeKeyAndOrderFront(item.button);
+  publish(true);
+}
 function show(){
+  if(mainWindow.visible)mainWindow.orderOut(item.button);
+  attach(compactView);
   app.activateIgnoringOtherApps(true);
   popup.showRelativeToRectOfViewPreferredEdge(item.button.bounds,item.button,1);
   publish(true);
@@ -133,7 +150,8 @@ function publish(force){
   if(quitting||!service)return;
   var s=service.state, left=Math.max(0,s.end-epoch()), mins=Math.ceil(left/60);
   var ko=s.lang==='ko',live=s.code==='ACTIVE'||s.code==='ADDING',title='';
-  if(live)title=' '+Math.floor(mins/60)+':'+('0'+mins%60).slice(-2);
+  if(live&&s.forever)title=' ∞';
+  else if(live)title=' '+Math.floor(mins/60)+':'+('0'+mins%60).slice(-2);
   else if(['BUSY','LOCKED','LOW','LOST','RESTORE','ERROR','NOHELPER'].indexOf(s.code)>=0)title=' !';
   try{
     var needsActivity=live||s.code==='STARTING'||s.code==='STOPPING'||s.code==='AUTH';
@@ -145,9 +163,11 @@ function publish(force){
     var sym=$.NSImage.imageWithSystemSymbolNameAccessibilityDescription(live?'sun.max.fill':'sun.horizon',label);
     if(sym && !sym.isNil()){sym.template=true;item.button.image=sym;item.button.imagePosition=2;}
     else title='☀︎'+title;
+    mainWindow.title=$(label);
     item.button.title=$(title);
-    item.button.toolTip=$(label+title);
-    item.button.setAccessibilityLabel($(label+title));
+    var description=label+(live&&s.forever?(ko?' · 중지할 때까지 계속':' · Awake until stopped'):title);
+    item.button.toolTip=$(description);
+    item.button.setAccessibilityLabel($(description));
     lastTitle=title+s.lang;
   }
   var json=JSON.stringify(s);
@@ -170,7 +190,11 @@ function receive(msg){
     if(!m||typeof m.a!=='string')return;
     if(m.a==='init'){
       ready=true;
-      if(firstShow){firstShow=false;show();}
+      if(firstShow){firstShow=false;showWindow();}
+    }else if(m.a==='openWindow'){
+      showWindow();
+    }else if(m.a==='compact'){
+      show();
     }else service.accept(m);
     publish(true);
   }catch(e){console.log('Panel action failed: '+String(e));}
@@ -205,7 +229,16 @@ function run(){
     browser.navigationDelegate=events;
     browser.allowsBackForwardNavigationGestures=false;
     controller=$.NSViewController.alloc.init;
-    controller.view=browser;
+    compactView=$.NSView.alloc.initWithFrame($.NSMakeRect(0,0,364,484));
+    controller.view=compactView;
+    var bounds=$.NSMakeRect(0,0,540,582);
+    var style=$.NSWindowStyleMaskTitled|$.NSWindowStyleMaskClosable|$.NSWindowStyleMaskMiniaturizable;
+    mainWindow=$.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(bounds,style,$.NSBackingStoreBuffered,false);
+    mainWindow.releasedWhenClosed=false;
+    fullView=$.NSView.alloc.initWithFrame(bounds);
+    mainWindow.contentView=fullView;
+    mainWindow.center;
+    attach(fullView);
     popup=$.NSPopover.alloc.init;
     popup.contentViewController=controller;
     popup.contentSize=$.NSMakeSize(364,484);
@@ -219,4 +252,4 @@ function run(){
     closeApp();
   }
 }
-function reopen(){if(popup&&!quitting)show();}
+function reopen(){if(mainWindow&&!quitting)showWindow();}

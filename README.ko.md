@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 <h1 align="center">Stay Awake · 잠자기 방지</h1>
 <p align="center"><strong>화면은 꺼도 Mac은 계속 일해요.</strong></p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.0">출시 안내</a> · <a href="LICENSE">MIT 라이선스</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/kevincorvallis/stayawake/releases/tag/v0.9.1">출시 안내</a> · <a href="LICENSE">MIT 라이선스</a></p>
 
 ![달빛이 비치는 호숫가에서 노트북 옆에 잠든 여우](assets/fox-by-the-lake.png)
 
 파일을 내려받거나 동영상을 내보낼 때 밤새 화면을 켜 둘 필요가 없어요. Mac 메뉴 막대에서 타이머를 켜고 화면만 끄세요. 누구나 무료로 쓸 수 있는 오픈 소스 앱이에요. 광고나 구독, 회원 가입도 없어요.
 
-### [Mac용 미리 보기 버전 0.9.0 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.0/Stay-Awake-0.9.0-macOS.zip)
+### [Mac용 미리 보기 버전 0.9.1 다운로드](https://github.com/kevincorvallis/stayawake/releases/download/v0.9.1/Stay-Awake-0.9.1-macOS.zip)
 
 **Apple 공증을 받은 미리 보기 버전이에요.** Gatekeeper 검사도 통과했어요. 먼저 덮개를 열고 써 보세요. 덮개를 닫고 쓰는 기능은 실제 기기에서 더 확인해야 해요.
 
@@ -25,7 +25,11 @@ macOS 13 이상을 쓰는 Apple Silicon Mac과 Intel Mac용으로 만들었어�
 
 30분, 1시간, 2시간, 4시간 중에서 고를 수 있어요. 시간을 누르면 1분부터 24시간까지 직접 정할 수 있어요. 남은 시간은 메뉴 막대에 표시돼요. 시간이 더 필요하면 **15분 추가**, 일찍 끝내려면 **타이머 중지**를 누르세요.
 
-<p align="center"><img src="assets/korean-dark.png" width="330" alt="다크 모드에서 실행 중인 타이머"> <img src="assets/english-light.png" width="330" alt="라이트 모드에서 2시간을 선택한 모습"></p>
+시간 제한 없이 쓰려면 큰 창에서 **∞ 계속**, 메뉴 막대에서는 **∞**를 선택한 뒤 **계속 깨어 있기**를 누르세요. 메뉴 막대에 해 모양과 **∞**가 함께 떠요. 직접 중지하거나 앱을 종료하면 끝나요. 배터리 보호 기능은 그대로 작동해요. 앱을 다시 열어도 자동으로 시작하지 않아요.
+
+응용 프로그램 폴더에서 앱을 열면 큰 창이 떠요. 창을 닫아도 타이머는 계속 작동해요. 메뉴 막대에서 해 모양을 누르면 작은 창이 열려요. 오른쪽 위의 화살표를 누르면 큰 창으로 돌아가요.
+
+<p align="center"><img src="assets/window-ko.png" width="420" alt="여우 그림이 있는 다크 모드의 큰 창"> <img src="assets/menu-ko.png" width="277" alt="시간 제한 없이 쓸 수 있는 메뉴 막대의 작은 창"></p>
 
 <details>
 <summary>타이머를 시작하고 시간을 늘린 뒤 멈추는 모습 보기</summary>

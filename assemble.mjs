@@ -7,7 +7,9 @@ import vm from 'node:vm';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>fs.readFileSync(path,'utf8');
 const wantApp=process.argv.includes('--app');
-const panel=read('panel.html').replace('/*INLINE_CONTROLLER*/',()=>read('panel.js'));
+const panel=read('panel.html')
+  .replace('FOX_JPEG',fs.readFileSync('assets/lake.jpg').toString('base64'))
+  .replace('/*INLINE_CONTROLLER*/',()=>read('panel.js'));
 const helper=read('helper.sh');
 const bundle=[
   'var COMPILED_APPLET = '+wantApp+';',
@@ -45,8 +47,8 @@ if(wantApp){
   }
   for (const [key,type,value] of [
     ['CFBundleIconFile','string','StayAwake.icns'],
-    ['CFBundleShortVersionString','string','0.9.0'],
-    ['CFBundleVersion','string','1'],
+    ['CFBundleShortVersionString','string','0.9.1'],
+    ['CFBundleVersion','string','2'],
     ['LSMinimumSystemVersion','string','13.0'],
     ['LSMultipleInstancesProhibited','bool','true'],
     ['NSSystemAdministrationUsageDescription','string','Only closed-lid timers need approval to change sleep temporarily.'],

@@ -41,7 +41,9 @@
   try{
     await document.fonts.ready;
     expect(log.length===1&&log[0].a==='init','bridge initializes once');
-    expect(innerWidth===364&&innerHeight===484,'viewport '+innerWidth+'x'+innerHeight);
+    const wide=innerWidth===540;
+    if(wide)expect(id('lakeView').naturalWidth>0,'missing illustration');
+    expect(wide?innerHeight===582:innerWidth===364&&innerHeight===484,'viewport '+innerWidth+'x'+innerHeight);
     expect(text('time')==='02:00:00','two hour default');
     for(const lang of ['ko','en']){
       const ko=lang==='ko',local=message=>ko?/[가-힣]/.test(message):!!message&&!/[가-힣]/.test(message);
@@ -51,6 +53,20 @@
       expect(id(lang).getAttribute('aria-pressed')==='true','locale selection '+lang);
       for(const e of ['brand','lidHelp','lidTitle','main','quit','battery','caption','phase'])expect(local(text(e)),lang+' locale '+e);
       layout(lang+' ready');
+      next(wide?'compact':'openWindow','openWindow');
+      next('prefs','forever');
+      expect(log.at(-1).forever===true&&text('time')==='∞'&&local(text('caption')),'select until stopped');
+      layout(lang+' selected forever');
+      next('start','main');
+      window.applyNative({code:'ACTIVE',forever:true,started:Math.floor(Date.now()/1000)-65});
+      expect(text('time')==='∞'&&text('runInfo').includes('00:01:0'),'elapsed time');
+      expect(id('extend').hidden&&id('extend').disabled,'hide extension');
+      layout(lang+' running forever');
+      silent('extend');next('stop','main');
+      window.applyNative({code:'STOPPED'});
+      next('prefs','forever');
+      expect(!log.at(-1).forever&&text('time')==='02:00:00','restore previous duration');
+      next('prefs','forever');
       for(const m of [30,60,120,240]){
         const b=document.querySelector('[data-min="'+m+'"]');b.click();
         expect(log.at(-1).mins===m&&b.getAttribute('aria-pressed')==='true','preset '+m);
